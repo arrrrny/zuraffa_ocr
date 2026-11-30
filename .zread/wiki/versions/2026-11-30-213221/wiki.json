@@ -1,0 +1,197 @@
+{
+  "id": "2026-11-30-213221",
+  "generated_at": "2026-11-30T18:32:21.054096Z",
+  "language": "en",
+  "pages": [
+    {
+      "slug": "1-overview-typed-ocr-for-the-zuraffa-ecosystem",
+      "title": "Overview: Typed OCR for the Zuraffa Ecosystem",
+      "file": "1-overview-typed-ocr-for-the-zuraffa-ecosystem.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "2-quick-start-from-clone-to-first-compiled-module",
+      "title": "Quick Start: From Clone to First Compiled Module",
+      "file": "2-quick-start-from-clone-to-first-compiled-module.md",
+      "section": "Get Started",
+      "level": "Beginner"
+    },
+    {
+      "slug": "3-repository-layout-and-the-five-package-split",
+      "title": "Repository Layout and the Five-Package Split",
+      "file": "3-repository-layout-and-the-five-package-split.md",
+      "section": "Get Started",
+      "group": "Orientation",
+      "level": "Beginner"
+    },
+    {
+      "slug": "4-installing-the-package-and-wiring-a-platform-adapter",
+      "title": "Installing the Package and Wiring a Platform Adapter",
+      "file": "4-installing-the-package-and-wiring-a-platform-adapter.md",
+      "section": "Get Started",
+      "group": "Orientation",
+      "level": "Beginner"
+    },
+    {
+      "slug": "5-running-the-suite-offline-with-dart-test",
+      "title": "Running the Suite Offline with `dart test`",
+      "file": "5-running-the-suite-offline-with-dart-test.md",
+      "section": "Get Started",
+      "group": "Orientation",
+      "level": "Beginner"
+    },
+    {
+      "slug": "6-the-ocr-port-contract-and-the-compile-invoke-unload-lifecycle",
+      "title": "The Ocr Port Contract and the Compile-Invoke-Unload Lifecycle",
+      "file": "6-the-ocr-port-contract-and-the-compile-invoke-unload-lifecycle.md",
+      "section": "Deep Dive",
+      "group": "Core Contracts and Runtime Model",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "7-ocr-service-facade-module-registry-lifecycle-guards-and-di-registration",
+      "title": "Ocr Service Facade: Module Registry, Lifecycle Guards, and DI Registration",
+      "file": "7-ocr-service-facade-module-registry-lifecycle-guards-and-di-registration.md",
+      "section": "Deep Dive",
+      "group": "Core Contracts and Runtime Model",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "8-value-encoding-across-the-channel-boundary-i32-i64-f32-f64",
+      "title": "Value Encoding Across the Channel Boundary (i32/i64/f32/f64)",
+      "file": "8-value-encoding-across-the-channel-boundary-i32-i64-f32-f64.md",
+      "section": "Deep Dive",
+      "group": "Core Contracts and Runtime Model",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "9-typed-failure-taxonomy-and-the-recoverable-flag",
+      "title": "Typed Failure Taxonomy and the Recoverable Flag",
+      "file": "9-typed-failure-taxonomy-and-the-recoverable-flag.md",
+      "section": "Deep Dive",
+      "group": "Core Contracts and Runtime Model",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "10-the-shared-channel-envelope-timeouts-payload-validation-and-error-mapping",
+      "title": "The Shared Channel Envelope: Timeouts, Payload Validation, and Error Mapping",
+      "file": "10-the-shared-channel-envelope-timeouts-payload-validation-and-error-mapping.md",
+      "section": "Deep Dive",
+      "group": "Platform Transport Layer",
+      "level": "Advanced"
+    },
+    {
+      "slug": "11-adapter-anatomy-channel-port-exception-and-registration-seams",
+      "title": "Adapter Anatomy: Channel, Port, Exception, and Registration Seams",
+      "file": "11-adapter-anatomy-channel-port-exception-and-registration-seams.md",
+      "section": "Deep Dive",
+      "group": "Platform Transport Layer",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "12-injecting-the-transport-seam-and-extending-hooks-for-a-new-platform",
+      "title": "Injecting the Transport Seam and Extending Hooks for a New Platform",
+      "file": "12-injecting-the-transport-seam-and-extending-hooks-for-a-new-platform.md",
+      "section": "Deep Dive",
+      "group": "Platform Transport Layer",
+      "level": "Advanced"
+    },
+    {
+      "slug": "13-the-specification-to-implementation-lifecycle-and-artifact-layout",
+      "title": "The Specification-to-Implementation Lifecycle and Artifact Layout",
+      "file": "13-the-specification-to-implementation-lifecycle-and-artifact-layout.md",
+      "section": "Deep Dive",
+      "group": "Spec-Driven Engineering Workflow",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "14-extension-registry-hook-chains-and-skill-mirroring",
+      "title": "Extension Registry, Hook Chains, and Skill Mirroring",
+      "file": "14-extension-registry-hook-chains-and-skill-mirroring.md",
+      "section": "Deep Dive",
+      "group": "Spec-Driven Engineering Workflow",
+      "level": "Advanced"
+    },
+    {
+      "slug": "15-red-green-refactor-loop-and-verification-evidence",
+      "title": "Red-Green-Refactor Loop and Verification Evidence",
+      "file": "15-red-green-refactor-loop-and-verification-evidence.md",
+      "section": "Deep Dive",
+      "group": "Spec-Driven Engineering Workflow",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "16-spec-portfolio-dashboards-and-health-views",
+      "title": "Spec Portfolio Dashboards and Health Views",
+      "file": "16-spec-portfolio-dashboards-and-health-views.md",
+      "section": "Deep Dive",
+      "group": "Spec-Driven Engineering Workflow",
+      "level": "Beginner"
+    },
+    {
+      "slug": "17-mono-version-policy-and-the-publish-branch-pipeline",
+      "title": "Mono-Version Policy and the Publish Branch Pipeline",
+      "file": "17-mono-version-policy-and-the-publish-branch-pipeline.md",
+      "section": "Deep Dive",
+      "group": "Release Engineering",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "18-publish-ordering-hosted-in-family-dependencies-and-dry-run-gating",
+      "title": "Publish Ordering, Hosted In-Family Dependencies, and Dry-Run Gating",
+      "file": "18-publish-ordering-hosted-in-family-dependencies-and-dry-run-gating.md",
+      "section": "Deep Dive",
+      "group": "Release Engineering",
+      "level": "Advanced"
+    },
+    {
+      "slug": "19-dependency-hygiene-lockfile-alignment-and-upgrade-chores",
+      "title": "Dependency Hygiene: Lockfile Alignment and Upgrade Chores",
+      "file": "19-dependency-hygiene-lockfile-alignment-and-upgrade-chores.md",
+      "section": "Deep Dive",
+      "group": "Release Engineering",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "20-agent-rules-of-engagement-and-the-misfire-protocol",
+      "title": "Agent Rules of Engagement and the Misfire Protocol",
+      "file": "20-agent-rules-of-engagement-and-the-misfire-protocol.md",
+      "section": "Deep Dive",
+      "group": "Collaboration Guardrails",
+      "level": "Beginner"
+    },
+    {
+      "slug": "21-review-pool-orchestration-and-dependency-locking",
+      "title": "Review Pool Orchestration and Dependency Locking",
+      "file": "21-review-pool-orchestration-and-dependency-locking.md",
+      "section": "Deep Dive",
+      "group": "Collaboration Guardrails",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "22-work-isolation-in-ephemeral-clones-and-test-concurrency-caps",
+      "title": "Work Isolation in Ephemeral Clones and Test Concurrency Caps",
+      "file": "22-work-isolation-in-ephemeral-clones-and-test-concurrency-caps.md",
+      "section": "Deep Dive",
+      "group": "Collaboration Guardrails",
+      "level": "Beginner"
+    },
+    {
+      "slug": "23-test-harnesses-recording-ports-fake-channels-and-envelope-contracts",
+      "title": "Test Harnesses: Recording Ports, Fake Channels, and Envelope Contracts",
+      "file": "23-test-harnesses-recording-ports-fake-channels-and-envelope-contracts.md",
+      "section": "Deep Dive",
+      "group": "Testing and Troubleshooting",
+      "level": "Intermediate"
+    },
+    {
+      "slug": "24-failure-code-reference-port_not_wired-channel_not_wired-timeout-malformed_response",
+      "title": "Failure-Code Reference: port_not_wired, channel_not_wired, timeout, malformed_response",
+      "file": "24-failure-code-reference-port_not_wired-channel_not_wired-timeout-malformed_response.md",
+      "section": "Deep Dive",
+      "group": "Testing and Troubleshooting",
+      "level": "Intermediate"
+    }
+  ]
+}
