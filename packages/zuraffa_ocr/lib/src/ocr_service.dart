@@ -76,7 +76,7 @@ class OcrService {
 class UnwiredOcrPort implements OcrPort {
   const UnwiredOcrPort();
 
-  static AppFailure get _failure => AppFailure.policyDenied(
+  static AppFailure get _failure => AppFailure.unexpected(
     message:
         'No OcrPort was registered — wire the platform adapter '
         'for the running platform before resolving OcrService.',

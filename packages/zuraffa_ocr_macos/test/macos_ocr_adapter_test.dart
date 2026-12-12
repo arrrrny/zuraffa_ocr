@@ -24,6 +24,17 @@ void main() {
       expect((await port.isSupported(context)).valueOrNull, isTrue);
     });
 
+    test('isSupported reports a malformed payload as typed failure', () async {
+      final channel = MacosOcrChannel(
+        invoke: (_, __) async => {'supported': 'yes'},
+      );
+      final port = MacosOcrPort(channel: channel);
+
+      final result = await port.isSupported(context);
+
+      expect(result.errorOrNull?.code, 'malformed_response');
+    });
+
     test('invoke success decodes values through the envelope', () async {
       final channel = MacosOcrChannel(
         invoke: (method, args) async => {
@@ -55,6 +66,19 @@ void main() {
         result.errorOrNull,
         isA<UnexpectedFailure>().having((f) => f.code, 'code', 'not_supported'),
       );
+    });
+
+    test('api_unavailable stays retryable', () async {
+      final channel = MacosOcrChannel(
+        invoke: (_, __) async => {
+          'error': {'code': 'api_unavailable', 'message': 'ocr service down'},
+        },
+      );
+
+      final result = await channel.call('isSupported', const {});
+
+      expect(result.errorOrNull?.code, 'api_unavailable');
+      expect(result.errorOrNull?.isRetryable, isTrue);
     });
 
     test('timeout surfaces as the typed timeout failure', () async {

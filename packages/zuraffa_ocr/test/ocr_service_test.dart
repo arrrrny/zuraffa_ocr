@@ -135,7 +135,18 @@ void main() {
 
       expect(started.isOk, isTrue);
       final result = await module.service!.supported(context);
+      expect(result.errorOrNull, isA<UnexpectedFailure>());
       expect(result.errorOrNull?.code, 'port_not_wired');
+    });
+
+    test('a second start without stop keeps the running service', () async {
+      final module = OcrModule(port: _RecordingPort());
+      await module.start(context);
+      final first = module.service;
+
+      await module.start(context);
+
+      expect(identical(module.service, first), isTrue);
     });
 
     test('with a port the service is bound to it', () async {

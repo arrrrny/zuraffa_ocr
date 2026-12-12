@@ -23,9 +23,10 @@ class MacosOcrChannel {
   ).call(method, args);
 
   /// Maps the native macOS taxonomy onto the typed failure vocabulary:
-  /// a cancelled call, a timeout, a denied permission and an unauthenticated
-  /// session each get their own variant; everything else (including unknown
-  /// codes) is a non-retryable `UnexpectedFailure` preserving the code.
+  /// a cancelled call, a timeout, a denied permission, an unauthenticated
+  /// session and an unavailable OCR service each get their own variant;
+  /// everything else (including unknown codes) is a non-retryable
+  /// `UnexpectedFailure` preserving the code.
   static AppFailure _mapNativeError(String code, String message) =>
       switch (code) {
         'user_cancelled' => AppFailure.cancelled(message: message, code: code),
@@ -38,6 +39,7 @@ class MacosOcrChannel {
           message: message,
           code: code,
         ),
+        'api_unavailable' => AppFailure.network(message: message, code: code),
         _ => AppFailure.unexpected(message: message, code: code),
       };
 }

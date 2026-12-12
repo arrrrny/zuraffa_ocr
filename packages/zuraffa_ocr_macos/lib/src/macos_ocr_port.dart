@@ -14,7 +14,18 @@ class MacosOcrPort implements OcrPort {
   @override
   Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async {
     final result = await channel.call('isSupported', const {});
-    return result.map((payload) => payload?['supported'] == true);
+    return result.flatMap((payload) {
+      final supported = payload?['supported'];
+      if (supported is! bool) {
+        return Result.err(
+          AppFailure.unexpected(
+            message: 'The isSupported result carried no boolean flag.',
+            code: 'malformed_response',
+          ),
+        );
+      }
+      return Result.ok(supported);
+    });
   }
 
   @override

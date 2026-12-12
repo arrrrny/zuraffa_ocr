@@ -38,7 +38,7 @@ class OcrModule extends ZfaModule {
 
   @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
-    _service = OcrService(port: port ?? const UnwiredOcrPort());
+    _service ??= OcrService(port: port ?? const UnwiredOcrPort());
     return const Ok<void, AppFailure>(null);
   }
 
