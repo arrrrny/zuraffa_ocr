@@ -10,16 +10,16 @@ native code in this repo. The consuming app (or a native shell) supplies
 the `ChannelInvoke` seam:
 
 ```dart
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_ocr/zuraffa_ocr.dart';
 import 'package:zuraffa_ocr_ios/zuraffa_ocr_ios.dart';
 
 void register() {
-  registerIosOcrDependencies(
-    GetIt.instance,
+  final port = createIosOcrPort(
     channel: IosOcrChannel(
       invoke: (method, args) => nativeBridge.call(method, args),
     ),
   );
+  // Compose the port into OcrModule(port: port) or OcrService(port: port).
 }
 ```
 

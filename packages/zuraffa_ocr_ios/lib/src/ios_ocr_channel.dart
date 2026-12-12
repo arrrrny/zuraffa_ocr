@@ -1,20 +1,10 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
-
-import 'ios_ocr_exception.dart';
 
 /// The iOS channel: the shared
 /// [PlatformOcrEnvelope] machinery with the iOS
 /// taxonomy as a pure data set.
 class IosOcrChannel {
-  /// Native codes that map recoverable; everything else (including
-  /// unknown codes) is non-recoverable, preserved verbatim.
-  static const Set<String> recoverableCodes = {
-    'user_cancelled',
-    'api_unavailable',
-    'not_supported',
-    'timeout',
-  };
-
   final ChannelInvoke invoke;
   final Duration timeout;
 
@@ -23,22 +13,31 @@ class IosOcrChannel {
     this.timeout = const Duration(seconds: 30),
   });
 
-  Future<Map<String, Object?>?> call(
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
-  ) =>
-      PlatformOcrEnvelope(
-        invoke: invoke,
-        timeout: timeout,
-        onTyped: IosOcrException.new,
-        mapNativeError: _mapNativeError,
-        isTypedError: (error) => error is IosOcrException,
-      ).call(method, args);
+  ) => PlatformOcrEnvelope(
+    invoke: invoke,
+    timeout: timeout,
+    mapNativeError: _mapNativeError,
+  ).call(method, args);
 
-  static Exception _mapNativeError(String code, String message) =>
-      IosOcrException(
-        code,
-        message,
-        recoverable: recoverableCodes.contains(code),
-      );
+  /// Maps the native iOS taxonomy onto the typed failure vocabulary:
+  /// a cancelled call, a timeout, a denied permission and an unauthenticated
+  /// session each get their own variant; everything else (including unknown
+  /// codes) is a non-retryable `UnexpectedFailure` preserving the code.
+  static AppFailure _mapNativeError(String code, String message) =>
+      switch (code) {
+        'user_cancelled' => AppFailure.cancelled(message: message, code: code),
+        'timeout' => AppFailure.timeout(message: message, code: code),
+        'permission_denied' => AppFailure.policyDenied(
+          message: message,
+          code: code,
+        ),
+        'unauthenticated' => AppFailure.unauthenticated(
+          message: message,
+          code: code,
+        ),
+        _ => AppFailure.unexpected(message: message, code: code),
+      };
 }

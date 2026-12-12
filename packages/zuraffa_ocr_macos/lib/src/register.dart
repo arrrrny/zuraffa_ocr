@@ -1,35 +1,26 @@
-import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_ocr/zuraffa_ocr.dart';
 
 import 'macos_ocr_channel.dart';
-import 'macos_ocr_exception.dart';
 import 'macos_ocr_port.dart';
 
-/// Registers the macOS adapter on [GetIt.instance]: the
-/// [OcrPort] over an injected channel. An injected [timeout] is
-/// applied to the wired channel. Without a channel every call surfaces
-/// the typed `channel_not_wired` failure.
-void registerMacosOcrDependencies(
-  GetIt getIt, {
-  MacosOcrChannel? channel,
-  Duration? timeout,
-}) {
-  final wired = (channel == null)
+/// Builds the macOS [OcrPort] over an injected [channel].
+///
+/// An injected [timeout] replaces the wired channel's timeout. Without a
+/// channel every call surfaces the typed `channel_not_wired` failure.
+OcrPort createMacosOcrPort({MacosOcrChannel? channel, Duration? timeout}) {
+  final wired = channel == null
       ? MacosOcrChannel(
-          invoke: (_, __) => throw const MacosOcrException(
-            'channel_not_wired',
-            'No macOS channel was injected — pass one to '
-            'registerMacosOcrDependencies.',
-            recoverable: false,
-          ),
+          invoke: (_, __) async => {
+            'error': {
+              'code': 'channel_not_wired',
+              'message':
+                  'No macOS channel was injected — pass one to '
+                  'createMacosOcrPort.',
+            },
+          },
         )
-      : (timeout == null)
-          ? channel
-          : MacosOcrChannel(
-              invoke: channel.invoke,
-              timeout: timeout,
-            );
-  getIt.registerLazySingleton<OcrPort>(
-    () => MacosOcrPort(channel: wired),
-  );
+      : timeout == null
+      ? channel
+      : MacosOcrChannel(invoke: channel.invoke, timeout: timeout);
+  return MacosOcrPort(channel: wired);
 }

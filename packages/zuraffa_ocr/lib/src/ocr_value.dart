@@ -1,4 +1,4 @@
-import 'ocr_exception.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// A WebAssembly scalar value crossing the platform boundary.
 ///
@@ -11,14 +11,17 @@ sealed class OcrValue {
   /// the platform channel. i64 travels as a decimal string — channel
   /// payloads cannot carry a BigInt losslessly.
   Object encode() => switch (this) {
-        OcrI32(:final value) => value,
-        OcrI64(:final value) => value.toString(),
-        OcrF32(:final value) => value,
-        OcrF64(:final value) => value,
-      };
+    OcrI32(:final value) => value,
+    OcrI64(:final value) => value.toString(),
+    OcrF32(:final value) => value,
+    OcrF64(:final value) => value,
+  };
 
   /// Decodes a channel payload into a [OcrValue]: ints decode as
   /// i32, doubles as f64, and decimal strings as i64.
+  ///
+  /// Throws a typed [AppFailure] carrying `malformed_value` when the
+  /// payload is not a recognized scalar.
   static OcrValue decode(Object? raw) {
     if (raw is int) return OcrI32(raw);
     if (raw is double) return OcrF64(raw);
@@ -26,10 +29,9 @@ sealed class OcrValue {
       final parsed = BigInt.tryParse(raw);
       if (parsed != null) return OcrI64(parsed);
     }
-    throw OcrException(
-      'malformed_value',
-      'Cannot decode "$raw" into a OcrValue.',
-      recoverable: false,
+    throw AppFailure.unexpected(
+      message: 'Cannot decode "$raw" into a OcrValue.',
+      code: 'malformed_value',
     );
   }
 }

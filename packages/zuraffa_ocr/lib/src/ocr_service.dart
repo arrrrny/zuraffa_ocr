@@ -1,8 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
-import 'ocr_exception.dart';
 import 'ocr_module.dart';
 import 'ocr_port.dart';
 import 'ocr_value.dart';
@@ -12,109 +11,100 @@ import 'ocr_value.dart';
 /// into typed failures before they reach the platform.
 class OcrService {
   final OcrPort port;
-  final Map<String, OcrModule> _modules = {};
+  final Map<String, OcrCompiledModule> _modules = {};
 
   OcrService({required this.port});
 
   /// The compiled modules currently held by this service.
   Set<String> get compiledModules => Set.unmodifiable(_modules.keys);
 
-  Future<bool> supported() => port.isSupported();
+  Future<Result<bool, AppFailure>> supported(ZfaContext context) =>
+      port.isSupported(context);
 
-  Future<OcrModule> compile({
+  Future<Result<OcrCompiledModule, AppFailure>> compile({
     required String id,
     required Uint8List bytes,
+    required ZfaContext context,
   }) async {
     if (_modules.containsKey(id)) {
-      throw OcrException(
-        'already_compiled',
-        'Module "$id" is already compiled — unload it first.',
-        recoverable: false,
+      return Result.err(
+        AppFailure.conflict(
+          message: 'Module "$id" is already compiled — unload it first.',
+          code: 'already_compiled',
+        ),
       );
     }
-    final module = await port.compile(id: id, bytes: bytes);
-    _modules[id] = module;
-    return module;
+    final result = await port.compile(id: id, bytes: bytes, context: context);
+    final module = result.valueOrNull;
+    if (module != null) _modules[id] = module;
+    return result;
   }
 
-  Future<List<OcrValue>> call({
+  Future<Result<List<OcrValue>, AppFailure>> call({
     required String id,
     required String export,
     List<OcrValue> args = const [],
+    required ZfaContext context,
+  }) {
+    final failure = _requireCompiled(id);
+    if (failure != null) return Future.value(Result.err(failure));
+    return port.invoke(id: id, export: export, args: args, context: context);
+  }
+
+  Future<Result<void, AppFailure>> unload({
+    required String id,
+    required ZfaContext context,
   }) async {
-    _requireCompiled(id);
-    return port.invoke(id: id, export: export, args: args);
+    final failure = _requireCompiled(id);
+    if (failure != null) return Result.err(failure);
+    final result = await port.unload(id: id, context: context);
+    if (result.isOk) _modules.remove(id);
+    return result;
   }
 
-  Future<void> unload({required String id}) async {
-    _requireCompiled(id);
-    await port.unload(id: id);
-    _modules.remove(id);
-  }
-
-  void _requireCompiled(String id) {
-    if (!_modules.containsKey(id)) {
-      throw OcrException(
-        'not_compiled',
-        'Module "$id" is not compiled — call compile() first.',
-        recoverable: false,
-      );
-    }
-  }
+  AppFailure? _requireCompiled(String id) => _modules.containsKey(id)
+      ? null
+      : AppFailure.notFound(
+          message: 'Module "$id" is not compiled — call compile() first.',
+          code: 'not_compiled',
+        );
 }
 
-/// A port placeholder registered when no platform adapter was wired:
+/// A port placeholder used when no platform adapter was wired:
 /// every operation surfaces the typed `port_not_wired` failure instead of
 /// a null dereference at resolve time.
-class _UnwiredOcrPort implements OcrPort {
-  const _UnwiredOcrPort();
+class UnwiredOcrPort implements OcrPort {
+  const UnwiredOcrPort();
 
-  Never _unwired() => throw const OcrException(
-        'port_not_wired',
+  static AppFailure get _failure => AppFailure.policyDenied(
+    message:
         'No OcrPort was registered — wire the platform adapter '
         'for the running platform before resolving OcrService.',
-        recoverable: false,
-      );
+    code: 'port_not_wired',
+  );
 
   @override
-  Future<bool> isSupported() async => _unwired();
+  Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async =>
+      Result.err(_failure);
 
   @override
-  Future<OcrModule> compile({
+  Future<Result<OcrCompiledModule, AppFailure>> compile({
     required String id,
     required Uint8List bytes,
-  }) =>
-      _unwired();
+    required ZfaContext context,
+  }) async => Result.err(_failure);
 
   @override
-  Future<List<OcrValue>> invoke({
+  Future<Result<List<OcrValue>, AppFailure>> invoke({
     required String id,
     required String export,
     List<OcrValue> args = const [],
-  }) =>
-      _unwired();
+    required ZfaContext context,
+  }) async => Result.err(_failure);
 
   @override
-  Future<void> unload({required String id}) => _unwired();
-}
-
-/// Registers the zuraffa_ocr stack onto [getIt]: the [OcrPort] is
-/// normally supplied by the platform adapter package for the running
-/// platform (e.g. `registerAndroidOcrDependencies`), so the
-/// service falls back to the GetIt-registered port when no explicit one
-/// is passed. Without any registered port the service resolves over the
-/// unwired placeholder and surfaces typed `port_not_wired` failures.
-void registerOcrDependencies(
-  GetIt getIt, {
-  OcrPort? port,
-}) {
-  getIt.registerLazySingleton<OcrService>(
-    () => OcrService(
-      port:
-          port ??
-          (getIt.isRegistered<OcrPort>()
-              ? getIt<OcrPort>()
-              : const _UnwiredOcrPort()),
-    ),
-  );
+  Future<Result<void, AppFailure>> unload({
+    required String id,
+    required ZfaContext context,
+  }) async => Result.err(_failure);
 }

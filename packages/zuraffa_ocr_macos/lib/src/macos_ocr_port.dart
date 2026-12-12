@@ -1,63 +1,76 @@
 import 'dart:typed_data';
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ocr/zuraffa_ocr.dart';
 
 import 'macos_ocr_channel.dart';
-import 'macos_ocr_exception.dart';
 
-/// macOS [OcrPort] over the typed
-/// [MacosOcrChannel].
+/// macOS [OcrPort] over the typed [MacosOcrChannel].
 class MacosOcrPort implements OcrPort {
   final MacosOcrChannel channel;
 
   const MacosOcrPort({required this.channel});
 
   @override
-  Future<bool> isSupported() async {
+  Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async {
     final result = await channel.call('isSupported', const {});
-    return result?['supported'] == true;
+    return result.map((payload) => payload?['supported'] == true);
   }
 
   @override
-  Future<OcrModule> compile({
+  Future<Result<OcrCompiledModule, AppFailure>> compile({
     required String id,
     required Uint8List bytes,
+    required ZfaContext context,
   }) async {
-    final result = await channel.call('compile', {
-      'id': id,
-      'bytes': bytes,
-    });
-    return OcrModule(
-      id: id,
-      byteLength:
-          (result?['byteLength'] as num?)?.toInt() ?? bytes.lengthInBytes,
+    final result = await channel.call('compile', {'id': id, 'bytes': bytes});
+    return result.map(
+      (payload) => OcrCompiledModule(
+        id: id,
+        byteLength:
+            (payload?['byteLength'] as num?)?.toInt() ?? bytes.lengthInBytes,
+      ),
     );
   }
 
   @override
-  Future<List<OcrValue>> invoke({
+  Future<Result<List<OcrValue>, AppFailure>> invoke({
     required String id,
     required String export,
     List<OcrValue> args = const [],
+    required ZfaContext context,
   }) async {
     final result = await channel.call('invoke', {
       'id': id,
       'export': export,
       'args': [for (final arg in args) arg.encode()],
     });
-    final values = result?['values'];
-    if (values is! List) {
-      throw const MacosOcrException(
-        'malformed_response',
-        'The invoke result carried no value list.',
-        recoverable: false,
-      );
-    }
-    return [for (final raw in values) OcrValue.decode(raw)];
+    return result.flatMap((payload) {
+      final values = payload?['values'];
+      if (values is! List) {
+        return Result.err(
+          AppFailure.unexpected(
+            message: 'The invoke result carried no value list.',
+            code: 'malformed_response',
+          ),
+        );
+      }
+      try {
+        return Result.ok([for (final raw in values) OcrValue.decode(raw)]);
+      } on AppFailure catch (failure) {
+        return Result.err(failure);
+      }
+    });
   }
 
   @override
-  Future<void> unload({required String id}) async {
-    await channel.call('unload', {'id': id});
+  Future<Result<void, AppFailure>> unload({
+    required String id,
+    required ZfaContext context,
+  }) async {
+    final result = await channel.call('unload', {'id': id});
+    return result.isErr
+        ? Result.err(result.errorOrNull!)
+        : Result<void, AppFailure>.ok(null);
   }
 }
