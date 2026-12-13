@@ -10,7 +10,7 @@ import 'ios_ocr_port.dart';
 OcrPort createIosOcrPort({IosOcrChannel? channel, Duration? timeout}) {
   final wired = channel == null
       ? IosOcrChannel(
-          invoke: (_, __) async => {
+          invoke: (_, _) async => {
             'error': {
               'code': 'channel_not_wired',
               'message':

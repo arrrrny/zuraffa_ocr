@@ -17,7 +17,7 @@ void main() {
   group('IosOcrAdapter', () {
     test('isSupported decodes the native payload', () async {
       final channel = IosOcrChannel(
-        invoke: (_, __) async => {'supported': true},
+        invoke: (_, _) async => {'supported': true},
       );
       final port = IosOcrPort(channel: channel);
 
@@ -26,7 +26,7 @@ void main() {
 
     test('isSupported reports a malformed payload as typed failure', () async {
       final channel = IosOcrChannel(
-        invoke: (_, __) async => {'supported': 'yes'},
+        invoke: (_, _) async => {'supported': 'yes'},
       );
       final port = IosOcrPort(channel: channel);
 
@@ -55,7 +55,7 @@ void main() {
 
     test('native error payloads surface as typed failures', () async {
       final channel = IosOcrChannel(
-        invoke: (_, __) async => {
+        invoke: (_, _) async => {
           'error': {'code': 'not_supported', 'message': 'no wasm engine'},
         },
       );
@@ -70,7 +70,7 @@ void main() {
 
     test('api_unavailable stays retryable', () async {
       final channel = IosOcrChannel(
-        invoke: (_, __) async => {
+        invoke: (_, _) async => {
           'error': {'code': 'api_unavailable', 'message': 'ocr service down'},
         },
       );
@@ -83,7 +83,7 @@ void main() {
 
     test('timeout surfaces as the typed timeout failure', () async {
       final channel = IosOcrChannel(
-        invoke: (_, __) => Completer<Map<String, Object?>>().future,
+        invoke: (_, _) => Completer<Map<String, Object?>>().future,
         timeout: const Duration(milliseconds: 20),
       );
 

@@ -10,7 +10,7 @@ import 'macos_ocr_port.dart';
 OcrPort createMacosOcrPort({MacosOcrChannel? channel, Duration? timeout}) {
   final wired = channel == null
       ? MacosOcrChannel(
-          invoke: (_, __) async => {
+          invoke: (_, _) async => {
             'error': {
               'code': 'channel_not_wired',
               'message':

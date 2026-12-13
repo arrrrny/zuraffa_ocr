@@ -9,7 +9,7 @@ void main() {
   group('PlatformOcrEnvelope', () {
     test('decodes success payloads', () async {
       final envelope = PlatformOcrEnvelope(
-        invoke: (_, __) async => {'supported': true},
+        invoke: (_, _) async => {'supported': true},
       );
 
       final result = await envelope.call('isSupported', const {});
@@ -19,7 +19,7 @@ void main() {
 
     test('native error payloads surface through the taxonomy', () async {
       final envelope = PlatformOcrEnvelope(
-        invoke: (_, __) async => {
+        invoke: (_, _) async => {
           'error': {'code': 'not_supported', 'message': 'no engine'},
         },
         mapNativeError: (code, message) =>
@@ -38,7 +38,7 @@ void main() {
       'unmapped native codes fall through to an unexpected failure',
       () async {
         final envelope = PlatformOcrEnvelope(
-          invoke: (_, __) async => {
+          invoke: (_, _) async => {
             'error': {'code': 'weird', 'message': 'unexpected'},
           },
         );
@@ -54,7 +54,7 @@ void main() {
 
     test('a past-timeout call surfaces as the typed timeout failure', () async {
       final envelope = PlatformOcrEnvelope(
-        invoke: (_, __) => Completer<Map<String, Object?>>().future,
+        invoke: (_, _) => Completer<Map<String, Object?>>().future,
         timeout: const Duration(milliseconds: 20),
       );
 
@@ -64,7 +64,7 @@ void main() {
     });
 
     test('non-map payloads surface as malformed_response', () async {
-      final envelope = PlatformOcrEnvelope(invoke: (_, __) async => [1, 2, 3]);
+      final envelope = PlatformOcrEnvelope(invoke: (_, _) async => [1, 2, 3]);
 
       final result = await envelope.call('batch', const {});
 
@@ -75,7 +75,7 @@ void main() {
       'thrown transport failures are normalized to a typed failure',
       () async {
         final envelope = PlatformOcrEnvelope(
-          invoke: (_, __) => throw StateError('boom'),
+          invoke: (_, _) => throw StateError('boom'),
         );
 
         final result = await envelope.call('isSupported', const {});
@@ -86,7 +86,7 @@ void main() {
 
     test('an already-typed failure passes through unchanged', () async {
       final envelope = PlatformOcrEnvelope(
-        invoke: (_, __) => throw AppFailure.cancelled(message: 'stop'),
+        invoke: (_, _) => throw AppFailure.cancelled(message: 'stop'),
       );
 
       final result = await envelope.call('isSupported', const {});
