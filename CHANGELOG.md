@@ -1,3 +1,8 @@
+## 8.0.0-dev.36 - 2026-12-13
+
+8.0.0-dev.36: the v8 migration of the zuraffa_ocr family onto the zuraffa_core 8.x kernel (ZfaModule/OcrModule, Result-based OcrPort taking ZfaContext, typed AppFailure taxonomy, get_it/provider removed); in-family constraints aligned to ^8.0.0-dev.36.
+
+
 ## 7.6.1 - 2026-11-20
 
 7.6.1: pub.dev score improvements across the fleet — added a pana-recognized example/README.md to 12 packages (zuraffa_observability, session, storage, graphql, minio, tui, ffi, vendure, flutter, inappwebview, ocr, purchase); cleared all analyzer infos in zuraffa and zuraffa_flutter (deprecated flutter/material.dart -> material_ui, withOpacity -> withValues) for 50/50 static analysis.
