@@ -1,11 +1,18 @@
 # zuraffa_ocr_platform
 
-Shared channel-envelope core for the zuraffa_ocr platform adapters: decode,
-typed-error plumbing, and timeout policy over an injected platform
-channel. Adapters bring their own typed exception and taxonomy; the core
-never invents one.
+The endorsed federated platform interface for OCR in the zuraffa_ocr family:
 
-Part of the [zuraffa_ocr](https://github.com/arrrrrny/zuraffa_ocr) federated monorepo.
+- `OcrPlatform` — the OS contract over `ZfaPlatformPort` (`isAvailable`,
+  `register`, `recognize`, `dispose`);
+- `ZfaPlatformPortRegistry` slot and helpers (`ocrPlatform`,
+  `registerOcrPlatform`, `resetOcrPlatformForTesting`);
+- `PlatformOcrEnvelope` — the shared channel envelope over
+  `ZfaPlatformCallGuard`, so every call honors `ZfaContext` at both ends and
+  maps native errors through the adapter taxonomy;
+- `OcrWire` — the method names and payload keys both sides of the channel use;
+- `ChannelOcrPlatform` — the recognize half each OS adapter reuses.
+
+Part of the [zuraffa_ocr](https://github.com/arrrrny/zuraffa_ocr) federated monorepo.
 
 ## Develop
 

@@ -1,3 +1,14 @@
+## 8.0.0-dev.1 - 2026-12-16
+
+- Replaced the copy-pasted WASM surface with the Zorphy v3 OCR domain
+  (`OcrRequest`, `OcrResult`, `OcrTextBlock`) and `OcrService.recognize`.
+- Offloaded image decode/orient/downscale to `ZfaComputePool` and made
+  recognition honor `ZfaContext` at both ends of the call.
+- `OcrModule.stop()` disposes the platform port and resets the registry.
+- Dropped the committed `xml: 7.1.0` override; bumped `zuraffa_core` to
+  `^8.0.0-dev.41`.
+- Added `api.txt` (api_summary) and the `zuraffa_mutation_gate` wiring.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

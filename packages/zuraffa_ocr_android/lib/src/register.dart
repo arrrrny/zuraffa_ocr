@@ -1,26 +1,30 @@
-import 'package:zuraffa_ocr/zuraffa_ocr.dart';
-
 import 'android_ocr_channel.dart';
-import 'android_ocr_port.dart';
+import 'android_ocr_platform.dart';
 
-/// Builds the Android [OcrPort] over an injected [channel].
+/// Builds the Android [AndroidOcrPlatform] over an injected [channel].
 ///
-/// An injected [timeout] replaces the wired channel's timeout. Without a
-/// channel every call surfaces the typed `channel_not_wired` failure.
-OcrPort createAndroidOcrPort({AndroidOcrChannel? channel, Duration? timeout}) {
-  final wired = channel == null
-      ? AndroidOcrChannel(
-          invoke: (_, _) async => {
-            'error': {
-              'code': 'channel_not_wired',
-              'message':
-                  'No Android channel was injected — pass one to '
-                  'createAndroidOcrPort.',
-            },
+/// Without a channel every call surfaces the typed `channel_not_wired`
+/// failure instead of a null dereference.
+AndroidOcrPlatform createAndroidOcrPlatform({
+  AndroidOcrChannel? channel,
+  Duration? timeout,
+}) {
+  final wired =
+      channel ??
+      AndroidOcrChannel(
+        invoke: (_, _) async => {
+          'error': {
+            'code': 'channel_not_wired',
+            'message':
+                'No Android channel was injected — pass one to '
+                'createAndroidOcrPlatform.',
           },
-        )
-      : timeout == null
-      ? channel
-      : AndroidOcrChannel(invoke: channel.invoke, timeout: timeout);
-  return AndroidOcrPort(channel: wired);
+        },
+        timeout: timeout ?? const Duration(seconds: 30),
+      );
+  return AndroidOcrPlatform(channel: wired);
 }
+
+/// Registers the Android implementation into the process-wide registry.
+Future<void> registerWith({AndroidOcrChannel? channel}) =>
+    createAndroidOcrPlatform(channel: channel).register();

@@ -1,11 +1,11 @@
-// Adapter test harness over a fake injected channel (success, taxonomy,
-// timeout, unwired) for the v8 Result API.
-import 'dart:async';
+// iOS Vision adapter contract tests over a fake injected channel.
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_ocr/zuraffa_ocr.dart';
 import 'package:zuraffa_ocr_ios/zuraffa_ocr_ios.dart';
+import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
 
 void main() {
   late ZfaContext context;
@@ -14,88 +14,133 @@ void main() {
     context = ZfaContext.root();
   });
 
-  group('IosOcrAdapter', () {
-    test('isSupported decodes the native payload', () async {
-      final channel = IosOcrChannel(
-        invoke: (_, _) async => {'supported': true},
-      );
-      final port = IosOcrPort(channel: channel);
+  tearDown(resetOcrPlatformForTesting);
 
-      expect((await port.isSupported(context)).valueOrNull, isTrue);
+  group('IosOcrPlatform', () {
+    test('isAvailable reflects the host OS', () {
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(invoke: (_, _) async => null),
+      );
+
+      expect(platform.isAvailable, Platform.isIOS);
     });
 
-    test('isSupported reports a malformed payload as typed failure', () async {
-      final channel = IosOcrChannel(
-        invoke: (_, _) async => {'supported': 'yes'},
+    test('recognize decodes the Vision payload', () async {
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
+          invoke: (method, args) async {
+            expect(method, OcrWire.methodRecognize);
+            expect(args[OcrWire.keyLanguages], ['en-US']);
+            return {
+              'text': 'hello',
+              'blocks': [
+                {
+                  'text': 'hello',
+                  'confidence': 0.9,
+                  'rect': {'left': 5, 'top': 6, 'width': 7, 'height': 8},
+                },
+              ],
+            };
+          },
+        ),
       );
-      final port = IosOcrPort(channel: channel);
 
-      final result = await port.isSupported(context);
-
-      expect(result.errorOrNull?.code, 'malformed_response');
-    });
-
-    test('invoke success decodes values through the envelope', () async {
-      final channel = IosOcrChannel(
-        invoke: (method, args) async => {
-          'values': [42],
-        },
-      );
-      final port = IosOcrPort(channel: channel);
-
-      final values = await port.invoke(
-        id: 'demo',
-        export: 'run',
-        args: const [OcrI32(1)],
+      final result = await platform.recognize(
+        imageBytes: Uint8List.fromList([1, 2, 3]),
+        languages: const ['en-US'],
+        fast: false,
         context: context,
       );
 
-      expect(values.valueOrNull?.single, isA<OcrI32>());
+      expect(result.valueOrNull?.text, 'hello');
+      expect(result.valueOrNull?.blocks.single.width, 7);
     });
 
-    test('native error payloads surface as typed failures', () async {
-      final channel = IosOcrChannel(
-        invoke: (_, _) async => {
-          'error': {'code': 'not_supported', 'message': 'no wasm engine'},
-        },
+    test('a Vision no-text answer is a typed not-found', () async {
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
+          invoke: (_, _) async => {
+            'error': {'code': 'vision_no_text', 'message': 'no text found'},
+          },
+        ),
       );
 
-      final result = await channel.call('isSupported', const {});
-
-      expect(
-        result.errorOrNull,
-        isA<UnexpectedFailure>().having((f) => f.code, 'code', 'not_supported'),
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
       );
+
+      expect(result.errorOrNull, isA<NotFoundFailure>());
     });
 
     test('api_unavailable stays retryable', () async {
-      final channel = IosOcrChannel(
-        invoke: (_, _) async => {
-          'error': {'code': 'api_unavailable', 'message': 'ocr service down'},
-        },
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
+          invoke: (_, _) async => {
+            'error': {'code': 'api_unavailable', 'message': 'ocr service down'},
+          },
+        ),
       );
 
-      final result = await channel.call('isSupported', const {});
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
 
-      expect(result.errorOrNull?.code, 'api_unavailable');
       expect(result.errorOrNull?.isRetryable, isTrue);
     });
 
-    test('timeout surfaces as the typed timeout failure', () async {
-      final channel = IosOcrChannel(
-        invoke: (_, _) => Completer<Map<String, Object?>>().future,
-        timeout: const Duration(milliseconds: 20),
+    test('a cancelled context never reaches the channel', () async {
+      final cancellation = CancellationToken();
+      final cancelled = ZfaContext.root(cancellation: cancellation);
+      cancellation.cancel('stop');
+      var invoked = false;
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
+          invoke: (_, _) async {
+            invoked = true;
+            return null;
+          },
+        ),
       );
 
-      final result = await channel.call('isSupported', const {});
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: cancelled,
+      );
 
-      expect(result.errorOrNull, isA<TimeoutFailure>());
+      expect(invoked, isFalse);
+      expect(result.errorOrNull, isA<CancelledFailure>());
+    });
+
+    test('registerWith binds the registry and dispose is idempotent', () async {
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(invoke: (_, _) async => null),
+      );
+      await platform.register();
+
+      expect(identical(ocrPlatform, platform), isTrue);
+
+      await platform.dispose();
+      await platform.dispose();
+      expect(platform.isDisposed, isTrue);
     });
 
     test('without a wired channel registration stays safe and typed', () async {
-      final port = createIosOcrPort();
+      final platform = createIosOcrPlatform();
 
-      final result = await port.isSupported(context);
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
 
       expect(result.errorOrNull?.code, 'channel_not_wired');
     });

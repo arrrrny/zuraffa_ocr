@@ -1,33 +1,20 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
 
-/// The Android channel: the shared
-/// [PlatformOcrEnvelope] machinery with the Android
-/// taxonomy as a pure data set.
-class AndroidOcrChannel {
-  final ChannelInvoke invoke;
-  final Duration timeout;
+/// The Android channel: the shared [PlatformOcrEnvelope] machinery configured
+/// with the ML Kit Text Recognition v2 taxonomy as a pure data set.
+class AndroidOcrChannel extends PlatformOcrEnvelope {
+  /// Creates the channel over an injected transport.
+  AndroidOcrChannel({required super.invoke, super.timeout})
+    : super(mapNativeError: mapMlKitError);
 
-  const AndroidOcrChannel({
-    required this.invoke,
-    this.timeout = const Duration(seconds: 30),
-  });
-
-  Future<Result<Map<String, Object?>?, AppFailure>> call(
-    String method,
-    Map<String, Object?> args,
-  ) => PlatformOcrEnvelope(
-    invoke: invoke,
-    timeout: timeout,
-    mapNativeError: _mapNativeError,
-  ).call(method, args);
-
-  /// Maps the native Android taxonomy onto the typed failure vocabulary:
-  /// a cancelled call, a timeout, a denied permission, an unauthenticated
-  /// session and an unavailable OCR service each get their own variant;
-  /// everything else (including unknown codes) is a non-retryable
-  /// `UnexpectedFailure` preserving the code.
-  static AppFailure _mapNativeError(String code, String message) =>
+  /// Maps the ML Kit taxonomy onto the typed failure vocabulary.
+  ///
+  /// A missing model or an unavailable engine is retryable (the app can
+  /// download the model); a bad image or a failed recognizer is not. Unknown
+  /// codes stay a non-retryable `UnexpectedFailure` preserving the native
+  /// code.
+  static AppFailure? mapMlKitError(String code, String message) =>
       switch (code) {
         'user_cancelled' => AppFailure.cancelled(message: message, code: code),
         'timeout' => AppFailure.timeout(message: message, code: code),
@@ -40,6 +27,11 @@ class AndroidOcrChannel {
           code: code,
         ),
         'api_unavailable' => AppFailure.network(message: message, code: code),
+        'mlkit_model_missing' => AppFailure.network(
+          message: message,
+          code: code,
+        ),
+        'mlkit_no_text' => AppFailure.notFound(message: message, code: code),
         _ => AppFailure.unexpected(message: message, code: code),
       };
 }

@@ -1,3 +1,15 @@
+## 8.0.0-dev.1 - 2026-12-16
+
+v8 rewrite of the OCR monorepo (issue #7): the WASM copy-paste is gone. All
+five packages move to the lockstep 8.0.0-dev line, the app package exposes the
+Zorphy v3 OCR domain (`OcrRequest` / `OcrResult` / `OcrTextBlock`) and
+`OcrService.recognize` over `ZfaComputePool`, the platform package becomes the
+endorsed federated interface (`OcrPlatform` over `ZfaPlatformPort`, resettable
+registry, `ZfaContext`-honoring envelope), the Android adapter speaks the ML
+Kit taxonomy and the iOS/macOS adapters the Apple Vision one. The committed
+`xml: 7.1.0` overrides are dropped, the README's GitHub org spelling is fixed,
+and `api.txt`, `zuraffa_mutation_gate` and the launch CI workflows are added.
+
 ## 7.6.1 - 2026-11-20
 
 7.6.1: pub.dev score improvements across the fleet — added a pana-recognized example/README.md to 12 packages (zuraffa_observability, session, storage, graphql, minio, tui, ffi, vendure, flutter, inappwebview, ocr, purchase); cleared all analyzer infos in zuraffa and zuraffa_flutter (deprecated flutter/material.dart -> material_ui, withOpacity -> withValues) for 50/50 static analysis.

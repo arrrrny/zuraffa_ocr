@@ -1,0 +1,29 @@
+environment:
+  sdk: ^3.13.0
+package:zuraffa_ocr_macos/zuraffa_ocr_macos.dart:
+  createMacosOcrPlatform (function: MacosOcrPlatform Function({MacosOcrChannel? channel, Duration? timeout}))
+  registerWith (function: Future<void> Function({MacosOcrChannel? channel}))
+  MacosOcrChannel (class extends PlatformOcrEnvelope):
+    mapVisionError (static method: AppFailure? Function(String, String))
+    new (constructor: MacosOcrChannel Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, Duration timeout = Duration(seconds: 30)}))
+  MacosOcrPlatform (class extends ChannelOcrPlatform):
+    new (constructor: MacosOcrPlatform Function({required MacosOcrChannel channel}))
+    isAvailable (getter: bool)
+    isDisposed (getter: bool)
+    dispose (method: Future<void> Function())
+    register (method: Future<void> Function())
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+dart:core:
+  Duration (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+  bool (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.41):
+  AppFailure (referenced)
+package:zuraffa_ocr_platform/src/channel_ocr_platform.dart (^8.0.0-dev.1):
+  ChannelOcrPlatform (referenced)
+package:zuraffa_ocr_platform/src/platform_ocr_envelope.dart (^8.0.0-dev.1):
+  PlatformOcrEnvelope (referenced)

@@ -2,58 +2,54 @@ import 'dart:async';
 
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-/// The injected transport seam (moved from the adapters): the consuming
-/// app (or native shell) supplies the actual channel call.
-typedef ChannelInvoke = FutureOr<Object?> Function(
-  String method,
-  Map<String, Object?> args,
-);
-
-/// The adapter's taxonomy hook: map a native code to the typed failure, or
-/// return null to fall through to the envelope default.
-typedef PlatformErrorMapper = AppFailure? Function(String code, String message);
+import 'ocr_platform.dart';
 
 /// The shared channel envelope: every adapter platform call goes through
-/// [call] and returns a typed `Result` — success payloads decode to the
-/// returned map, native error payloads and thrown transport failures surface
-/// as `AppFailure` variants, and a call past [timeout] surfaces as a
-/// retryable `TimeoutFailure`. A raw exception never escapes.
+/// [call] and returns a typed `Result`.
+///
+/// The call is bounded by the caller's [ZfaContext] through
+/// [ZfaPlatformCallGuard] (a done context never reaches the platform, and a
+/// value arriving after cancellation is discarded), by the channel [timeout]
+/// on top of it, and by the adapter's [mapNativeError] taxonomy. Success
+/// payloads decode to the returned map; native error payloads and thrown
+/// transport failures surface as `AppFailure` variants. A raw exception never
+/// escapes.
 class PlatformOcrEnvelope {
-  final ChannelInvoke invoke;
-  final Duration timeout;
-  final PlatformErrorMapper? mapNativeError;
-
+  /// Creates an envelope over [invoke].
   const PlatformOcrEnvelope({
     required this.invoke,
     this.mapNativeError,
     this.timeout = const Duration(seconds: 30),
   });
 
+  /// The injected transport.
+  final OcrChannelInvoke invoke;
+
+  /// The adapter's native-code taxonomy.
+  final OcrNativeErrorMapper? mapNativeError;
+
+  /// The channel timeout, applied inside the context's own deadline.
+  final Duration timeout;
+
+  /// Invokes [method] with [args] under [context].
   Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
-    Map<String, Object?> args,
-  ) async {
-    Object? raw;
-    try {
-      raw = await Future.sync(() => invoke(method, args)).timeout(timeout);
-    } on TimeoutException {
-      return Result.err(
-        AppFailure.timeout(
-          message: 'The platform call "$method" exceeded the timeout window.',
-          code: 'timeout',
-        ),
-      );
-    } on AppFailure catch (failure) {
-      return Result.err(failure);
-    } catch (error, stackTrace) {
-      return Result.err(AppFailure.from(error, stackTrace));
-    }
+    Map<String, Object?> args, {
+    required ZfaContext context,
+  }) async {
+    final result = await const ZfaPlatformCallGuard().run<Object?>(
+      () => Future.sync(() => invoke(method, args)).timeout(timeout),
+      context: context,
+    );
+    return result.flatMap(_decodePayload);
+  }
+
+  Result<Map<String, Object?>?, AppFailure> _decodePayload(Object? raw) {
     if (raw == null) return const Result.ok(null);
     if (raw is! Map) {
       return Result.err(
         AppFailure.unexpected(
-          message:
-              'The platform call "$method" returned a non-map payload: $raw',
+          message: 'The platform call returned a non-map payload: $raw',
           code: 'malformed_response',
         ),
       );

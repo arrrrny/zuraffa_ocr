@@ -1,26 +1,28 @@
-import 'package:zuraffa_ocr/zuraffa_ocr.dart';
-
 import 'ios_ocr_channel.dart';
-import 'ios_ocr_port.dart';
+import 'ios_ocr_platform.dart';
 
-/// Builds the iOS [OcrPort] over an injected [channel].
+/// Builds the iOS [IosOcrPlatform] over an injected [channel].
 ///
-/// An injected [timeout] replaces the wired channel's timeout. Without a
-/// channel every call surfaces the typed `channel_not_wired` failure.
-OcrPort createIosOcrPort({IosOcrChannel? channel, Duration? timeout}) {
-  final wired = channel == null
-      ? IosOcrChannel(
-          invoke: (_, _) async => {
-            'error': {
-              'code': 'channel_not_wired',
-              'message':
-                  'No iOS channel was injected — pass one to '
-                  'createIosOcrPort.',
-            },
+/// Without a channel every call surfaces the typed `channel_not_wired`
+/// failure instead of a null dereference.
+IosOcrPlatform createIosOcrPlatform({
+  IosOcrChannel? channel,
+  Duration? timeout,
+}) {
+  final wired =
+      channel ??
+      IosOcrChannel(
+        invoke: (_, _) async => {
+          'error': {
+            'code': 'channel_not_wired',
+            'message': 'No iOS channel was injected — pass one to createIosOcrPlatform.',
           },
-        )
-      : timeout == null
-      ? channel
-      : IosOcrChannel(invoke: channel.invoke, timeout: timeout);
-  return IosOcrPort(channel: wired);
+        },
+        timeout: timeout ?? const Duration(seconds: 30),
+      );
+  return IosOcrPlatform(channel: wired);
 }
+
+/// Registers the iOS implementation into the process-wide registry.
+Future<void> registerWith({IosOcrChannel? channel}) =>
+    createIosOcrPlatform(channel: channel).register();

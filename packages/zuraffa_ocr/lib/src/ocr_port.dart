@@ -1,40 +1,53 @@
-import 'dart:typed_data';
-
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import 'ocr_module.dart';
-import 'ocr_value.dart';
+import 'domain/ocr_request/ocr_request.dart';
+import 'domain/ocr_result/ocr_result.dart';
 
-/// The platform-neutral port every adapter implements. Pure Dart — the
-/// transport is injected behind the platform envelope, so tests run
-/// offline with fake channels.
+/// The typed OCR port the application depends on.
 ///
-/// Every method takes a trailing [ZfaContext] and returns a typed
-/// `Result`; a raw exception never crosses this boundary.
+/// It is the domain-facing half of the federated seam: implementations bridge
+/// to an `OcrPlatform` (or a fake), and every method takes a trailing
+/// [ZfaContext] and returns a typed `Result`. A raw exception never crosses
+/// this boundary.
 abstract class OcrPort {
   const OcrPort();
 
-  /// Whether the host platform can run OCR at all.
+  /// Whether the host can run OCR at all.
   Future<Result<bool, AppFailure>> isSupported(ZfaContext context);
 
-  /// Compiles [bytes] and binds the result to [id].
-  Future<Result<OcrCompiledModule, AppFailure>> compile({
-    required String id,
-    required Uint8List bytes,
-    required ZfaContext context,
-  });
+  /// Recognizes the text in [request].
+  Future<Result<OcrResult, AppFailure>> recognize(
+    OcrRequest request,
+    ZfaContext context,
+  );
 
-  /// Invokes [export] on the compiled module [id].
-  Future<Result<List<OcrValue>, AppFailure>> invoke({
-    required String id,
-    required String export,
-    List<OcrValue> args = const [],
-    required ZfaContext context,
-  });
+  /// Releases every resource held behind this port.
+  Future<void> dispose();
+}
 
-  /// Releases the compiled module [id].
-  Future<Result<void, AppFailure>> unload({
-    required String id,
-    required ZfaContext context,
-  });
+/// A port placeholder used when no platform adapter was wired: every
+/// operation surfaces the typed `port_not_wired` failure instead of a null
+/// dereference at resolve time.
+class UnwiredOcrPort implements OcrPort {
+  const UnwiredOcrPort();
+
+  static AppFailure get _failure => AppFailure.unexpected(
+    message:
+        'No OcrPort was registered — wire the platform adapter '
+        'for the running platform before resolving OcrService.',
+    code: 'port_not_wired',
+  );
+
+  @override
+  Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async =>
+      Result.err(_failure);
+
+  @override
+  Future<Result<OcrResult, AppFailure>> recognize(
+    OcrRequest request,
+    ZfaContext context,
+  ) async => Result.err(_failure);
+
+  @override
+  Future<void> dispose() async {}
 }

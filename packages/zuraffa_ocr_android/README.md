@@ -1,30 +1,29 @@
 # zuraffa_ocr_android
 
-Android adapter for the [zuraffa_ocr](https://github.com/arrrrrny/zuraffa_ocr) federated monorepo:
-the Ocr port over an injected platform channel, with the shared
-envelope machinery from `zuraffa_ocr_platform` and a typed failure taxonomy
-as pure data.
+Android implementation of the federated OCR platform interface in the
+[zuraffa_ocr](https://github.com/arrrrny/zuraffa_ocr) monorepo: ML Kit Text
+Recognition v2 over an injected platform channel, honoring `ZfaContext`.
 
 The channel transport is injected — no Flutter plugin boilerplate, no
 native code in this repo. The consuming app (or a native shell) supplies
-the `ChannelInvoke` seam:
+the `OcrChannelInvoke` seam:
 
 ```dart
-import 'package:zuraffa_ocr/zuraffa_ocr.dart';
 import 'package:zuraffa_ocr_android/zuraffa_ocr_android.dart';
 
-void register() {
-  final port = createAndroidOcrPort(
+Future<void> register() async {
+  await registerWith(
     channel: AndroidOcrChannel(
       invoke: (method, args) => nativeBridge.call(method, args),
     ),
   );
-  // Compose the port into OcrModule(port: port) or OcrService(port: port).
 }
 ```
 
 Without an injected channel every call surfaces the typed
-`channel_not_wired` failure instead of hanging.
+`channel_not_wired` failure instead of hanging. The ML Kit taxonomy maps a
+missing model to a retryable failure, no-text to a typed not-found, and keeps
+unknown native codes.
 
 ## Develop
 

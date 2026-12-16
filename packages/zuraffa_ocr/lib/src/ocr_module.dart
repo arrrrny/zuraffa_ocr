@@ -1,28 +1,27 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
 
-import 'ocr_port.dart';
 import 'ocr_service.dart';
-
-/// A compiled OCR module, bound to [id] inside the owning adapter until
-/// unloaded.
-class OcrCompiledModule {
-  final String id;
-  final int byteLength;
-
-  const OcrCompiledModule({required this.id, required this.byteLength});
-}
+import 'platform_ocr_port.dart';
 
 /// The `zuraffa_ocr` composition unit: owns the [OcrService] over the
-/// constructor-injected [port] and exposes it for the bootstrap lifecycle.
+/// resolved [OcrPlatform] and tears it down on [stop].
 class OcrModule extends ZfaModule {
-  /// The capability port this module composes its service over. When absent,
-  /// the service starts over [UnwiredOcrPort] and surfaces typed
-  /// `port_not_wired` failures.
-  final OcrPort? port;
+  /// Creates the module.
+  ///
+  /// [platform] pins the implementation (a test fake, or an adapter the
+  /// composition already resolved); when absent the process-wide
+  /// [ocrPlatform] registry is used and reset on [stop].
+  OcrModule({this.platform, this.computePool = const InlineComputePool()});
+
+  /// The pinned platform implementation, or `null` to use the registry.
+  final OcrPlatform? platform;
+
+  /// The off-main-isolate seam passed to the service.
+  final ZfaComputePool computePool;
 
   OcrService? _service;
-
-  OcrModule({this.port});
+  bool _ownsRegistryPlatform = false;
 
   @override
   String get id => 'zuraffa_ocr';
@@ -38,8 +37,15 @@ class OcrModule extends ZfaModule {
 
   @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
-    _service ??= OcrService(port: port ?? const UnwiredOcrPort());
-    return const Ok<void, AppFailure>(null);
+    if (_service != null) return const Result.ok(null);
+    final pinned = platform;
+    _ownsRegistryPlatform = pinned == null;
+    final resolved = pinned ?? ocrPlatform;
+    _service = OcrService(
+      port: PlatformOcrPort(platform: resolved, ownsPlatform: true),
+      computePool: computePool,
+    );
+    return const Result.ok(null);
   }
 
   /// The service this module started, or `null` before [start] / after
@@ -48,6 +54,13 @@ class OcrModule extends ZfaModule {
 
   @override
   Future<void> stop() async {
+    final service = _service;
+    if (service == null) return;
     _service = null;
+    await service.dispose();
+    if (_ownsRegistryPlatform) {
+      _ownsRegistryPlatform = false;
+      await resetOcrPlatformForTesting();
+    }
   }
 }

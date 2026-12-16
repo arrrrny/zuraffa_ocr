@@ -12,8 +12,8 @@ if [ "$#" -eq 0 ]; then
 else
     VERSION=$1
 fi
-if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo -e "${RED}Version must be semver (X.Y.Z)${NC}"; exit 1
+if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+    echo -e "${RED}Version must be semver (X.Y.Z or X.Y.Z-pre)${NC}"; exit 1
 fi
 BRANCH="publish-$VERSION"
 ROOT_DIR="$(pwd)"

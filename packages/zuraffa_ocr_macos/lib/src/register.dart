@@ -1,26 +1,30 @@
-import 'package:zuraffa_ocr/zuraffa_ocr.dart';
-
 import 'macos_ocr_channel.dart';
-import 'macos_ocr_port.dart';
+import 'macos_ocr_platform.dart';
 
-/// Builds the macOS [OcrPort] over an injected [channel].
+/// Builds the macOS [MacosOcrPlatform] over an injected [channel].
 ///
-/// An injected [timeout] replaces the wired channel's timeout. Without a
-/// channel every call surfaces the typed `channel_not_wired` failure.
-OcrPort createMacosOcrPort({MacosOcrChannel? channel, Duration? timeout}) {
-  final wired = channel == null
-      ? MacosOcrChannel(
-          invoke: (_, _) async => {
-            'error': {
-              'code': 'channel_not_wired',
-              'message':
-                  'No macOS channel was injected — pass one to '
-                  'createMacosOcrPort.',
-            },
+/// Without a channel every call surfaces the typed `channel_not_wired`
+/// failure instead of a null dereference.
+MacosOcrPlatform createMacosOcrPlatform({
+  MacosOcrChannel? channel,
+  Duration? timeout,
+}) {
+  final wired =
+      channel ??
+      MacosOcrChannel(
+        invoke: (_, _) async => {
+          'error': {
+            'code': 'channel_not_wired',
+            'message':
+                'No macOS channel was injected — pass one to '
+                'createMacosOcrPlatform.',
           },
-        )
-      : timeout == null
-      ? channel
-      : MacosOcrChannel(invoke: channel.invoke, timeout: timeout);
-  return MacosOcrPort(channel: wired);
+        },
+        timeout: timeout ?? const Duration(seconds: 30),
+      );
+  return MacosOcrPlatform(channel: wired);
 }
+
+/// Registers the macOS implementation into the process-wide registry.
+Future<void> registerWith({MacosOcrChannel? channel}) =>
+    createMacosOcrPlatform(channel: channel).register();

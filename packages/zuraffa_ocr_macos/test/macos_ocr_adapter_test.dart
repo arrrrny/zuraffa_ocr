@@ -1,11 +1,12 @@
-// Adapter test harness over a fake injected channel (success, taxonomy,
-// timeout, unwired) for the v8 Result API.
+// macOS Vision adapter contract tests over a fake injected channel.
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_ocr/zuraffa_ocr.dart';
 import 'package:zuraffa_ocr_macos/zuraffa_ocr_macos.dart';
+import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
 
 void main() {
   late ZfaContext context;
@@ -14,88 +15,181 @@ void main() {
     context = ZfaContext.root();
   });
 
-  group('MacosOcrAdapter', () {
-    test('isSupported decodes the native payload', () async {
-      final channel = MacosOcrChannel(
-        invoke: (_, _) async => {'supported': true},
-      );
-      final port = MacosOcrPort(channel: channel);
+  tearDown(resetOcrPlatformForTesting);
 
-      expect((await port.isSupported(context)).valueOrNull, isTrue);
+  group('MacosOcrPlatform', () {
+    test('isAvailable reflects the host OS', () {
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(invoke: (_, _) async => null),
+      );
+
+      expect(platform.isAvailable, Platform.isMacOS);
     });
 
-    test('isSupported reports a malformed payload as typed failure', () async {
-      final channel = MacosOcrChannel(
-        invoke: (_, _) async => {'supported': 'yes'},
+    test('recognize decodes the Vision payload', () async {
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(
+          invoke: (method, args) async {
+            expect(method, OcrWire.methodRecognize);
+            expect(args[OcrWire.keyImageBytes], isA<Uint8List>());
+            return {
+              'text': 'merhaba',
+              'language': 'tr-TR',
+              'blocks': [
+                {
+                  'text': 'merhaba',
+                  'confidence': 0.97,
+                  'rect': {'left': 10, 'top': 20, 'width': 30, 'height': 40},
+                },
+              ],
+            };
+          },
+        ),
       );
-      final port = MacosOcrPort(channel: channel);
 
-      final result = await port.isSupported(context);
-
-      expect(result.errorOrNull?.code, 'malformed_response');
-    });
-
-    test('invoke success decodes values through the envelope', () async {
-      final channel = MacosOcrChannel(
-        invoke: (method, args) async => {
-          'values': [42],
-        },
-      );
-      final port = MacosOcrPort(channel: channel);
-
-      final values = await port.invoke(
-        id: 'demo',
-        export: 'run',
-        args: const [OcrI32(1)],
+      final result = await platform.recognize(
+        imageBytes: Uint8List.fromList([1, 2, 3]),
+        languages: const ['tr-TR'],
+        fast: true,
         context: context,
       );
 
-      expect(values.valueOrNull?.single, isA<OcrI32>());
+      final text = result.valueOrNull!;
+      expect(text.text, 'merhaba');
+      expect(text.language, 'tr-TR');
+      expect(text.blocks.single.left, 10);
+      expect(text.blocks.single.height, 40);
     });
 
-    test('native error payloads surface as typed failures', () async {
-      final channel = MacosOcrChannel(
-        invoke: (_, _) async => {
-          'error': {'code': 'not_supported', 'message': 'no wasm engine'},
-        },
+    test('a Vision no-text answer is a typed not-found', () async {
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(
+          invoke: (_, _) async => {
+            'error': {'code': 'vision_no_text', 'message': 'no text found'},
+          },
+        ),
       );
 
-      final result = await channel.call('isSupported', const {});
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
 
       expect(
         result.errorOrNull,
-        isA<UnexpectedFailure>().having((f) => f.code, 'code', 'not_supported'),
+        isA<NotFoundFailure>().having((f) => f.code, 'code', 'vision_no_text'),
       );
     });
 
-    test('api_unavailable stays retryable', () async {
-      final channel = MacosOcrChannel(
-        invoke: (_, _) async => {
-          'error': {'code': 'api_unavailable', 'message': 'ocr service down'},
-        },
+    test('a Vision request failure keeps the native code', () async {
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(
+          invoke: (_, _) async => {
+            'error': {
+              'code': 'vision_request_failed',
+              'message': 'request failed',
+            },
+          },
+        ),
       );
 
-      final result = await channel.call('isSupported', const {});
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
+
+      expect(result.errorOrNull?.code, 'vision_request_failed');
+    });
+
+    test('api_unavailable stays retryable', () async {
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(
+          invoke: (_, _) async => {
+            'error': {'code': 'api_unavailable', 'message': 'ocr service down'},
+          },
+        ),
+      );
+
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
 
       expect(result.errorOrNull?.code, 'api_unavailable');
       expect(result.errorOrNull?.isRetryable, isTrue);
     });
 
     test('timeout surfaces as the typed timeout failure', () async {
-      final channel = MacosOcrChannel(
-        invoke: (_, _) => Completer<Map<String, Object?>>().future,
-        timeout: const Duration(milliseconds: 20),
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(
+          invoke: (_, _) => Completer<Map<String, Object?>>().future,
+          timeout: const Duration(milliseconds: 20),
+        ),
       );
 
-      final result = await channel.call('isSupported', const {});
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
 
       expect(result.errorOrNull, isA<TimeoutFailure>());
     });
 
-    test('without a wired channel registration stays safe and typed', () async {
-      final port = createMacosOcrPort();
+    test('a cancelled context never reaches the channel', () async {
+      final cancellation = CancellationToken();
+      final cancelled = ZfaContext.root(cancellation: cancellation);
+      cancellation.cancel('stop');
+      var invoked = false;
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(
+          invoke: (_, _) async {
+            invoked = true;
+            return null;
+          },
+        ),
+      );
 
-      final result = await port.isSupported(context);
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: cancelled,
+      );
+
+      expect(invoked, isFalse);
+      expect(result.errorOrNull, isA<CancelledFailure>());
+    });
+
+    test('registerWith binds the registry and dispose is idempotent', () async {
+      final platform = MacosOcrPlatform(
+        channel: MacosOcrChannel(invoke: (_, _) async => null),
+      );
+      await platform.register();
+
+      expect(identical(ocrPlatform, platform), isTrue);
+
+      await platform.dispose();
+      await platform.dispose();
+      expect(platform.isDisposed, isTrue);
+    });
+
+    test('without a wired channel registration stays safe and typed', () async {
+      final platform = createMacosOcrPlatform();
+
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
 
       expect(result.errorOrNull?.code, 'channel_not_wired');
     });
