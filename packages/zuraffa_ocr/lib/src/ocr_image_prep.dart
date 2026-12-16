@@ -38,8 +38,14 @@ abstract final class OcrImagePrep {
         code: 'invalid_image',
       );
     }
+    final ifd = decoded.exif.imageIfd;
+    final upright = !ifd.hasOrientation || ifd.orientation == 1;
+    final longest = math.max(decoded.width, decoded.height);
+    // Nothing to bake and nothing to downscale: hand the original request
+    // over instead of re-encoding it (a PNG of a JPEG photo is several times
+    // the payload, and the native engine decodes it anyway).
+    if (upright && longest <= maxDimension) return request;
     var normalized = img.bakeOrientation(decoded);
-    final longest = math.max(normalized.width, normalized.height);
     if (longest > maxDimension) {
       final scale = maxDimension / longest;
       normalized = img.copyResize(

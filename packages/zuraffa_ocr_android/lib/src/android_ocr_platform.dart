@@ -29,6 +29,7 @@ class AndroidOcrPlatform extends ChannelOcrPlatform {
   @override
   Future<void> dispose() async {
     if (_disposed) return;
+    releaseOcrPlatform(this);
     _disposed = true;
   }
 }

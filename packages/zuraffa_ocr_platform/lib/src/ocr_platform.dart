@@ -161,5 +161,17 @@ void registerOcrPlatform(OcrPlatform platform) =>
 Future<void> resetOcrPlatformForTesting() =>
     ocrPlatformRegistry.resetForTesting();
 
+/// Detaches [platform] from the process-wide slot when it is registered.
+///
+/// The production counterpart of [resetOcrPlatformForTesting]: a port that is
+/// being released must stop answering as [ocrPlatform] (the next resolve
+/// would bind the dead instance), but its owner already disposes it exactly
+/// once. This only clears the slot; it never disposes.
+void releaseOcrPlatform(OcrPlatform platform) {
+  if (identical(ocrPlatform, platform)) {
+    ocrPlatformRegistry.register(const UnavailableOcrPlatform());
+  }
+}
+
 /// Disposes the registered implementation and closes the registry.
 Future<void> disposeOcrPlatform() => ocrPlatformRegistry.dispose();

@@ -9,19 +9,24 @@ AndroidOcrPlatform createAndroidOcrPlatform({
   AndroidOcrChannel? channel,
   Duration? timeout,
 }) {
-  final wired =
-      channel ??
-      AndroidOcrChannel(
-        invoke: (_, _) async => {
-          'error': {
-            'code': 'channel_not_wired',
-            'message':
-                'No Android channel was injected — pass one to '
-                'createAndroidOcrPlatform.',
-          },
+  final AndroidOcrChannel wired;
+  if (channel == null) {
+    wired = AndroidOcrChannel(
+      invoke: (_, _) async => {
+        'error': {
+          'code': 'channel_not_wired',
+          'message':
+              'No Android channel was injected — pass one to '
+              'createAndroidOcrPlatform.',
         },
-        timeout: timeout ?? const Duration(seconds: 30),
-      );
+      },
+      timeout: timeout ?? const Duration(seconds: 30),
+    );
+  } else if (timeout == null) {
+    wired = channel;
+  } else {
+    wired = AndroidOcrChannel(invoke: channel.invoke, timeout: timeout);
+  }
   return AndroidOcrPlatform(channel: wired);
 }
 

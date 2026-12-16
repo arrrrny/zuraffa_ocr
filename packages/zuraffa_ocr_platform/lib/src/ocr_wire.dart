@@ -100,7 +100,9 @@ abstract final class OcrWire {
             ),
           );
         }
-        final block = _decodeBlock(Map<String, Object?>.from(raw));
+        final blockMap = _stringKeyed(raw);
+        if (blockMap == null) return Result.err(_malformedBlock(raw));
+        final block = _decodeBlock(blockMap);
         if (block == null) return Result.err(_malformedBlock(raw));
         blocks.add(block);
       }
@@ -119,7 +121,9 @@ abstract final class OcrWire {
     final text = raw[keyText];
     if (text is! String) return null;
     final rect = raw[keyRect];
-    final rectMap = rect is Map ? Map<String, Object?>.from(rect) : const {};
+    final rectMap = rect is Map
+        ? _stringKeyed(rect) ?? const <String, Object?>{}
+        : const <String, Object?>{};
     final confidence = raw[keyConfidence];
     final language = raw[keyLanguage];
     return OcrPlatformTextBlock(
@@ -136,6 +140,17 @@ abstract final class OcrWire {
   }
 
   static int _int(Object? value) => value is num ? value.toInt() : 0;
+
+  /// [raw] with its keys narrowed to strings, or `null` when a key is not one.
+  ///
+  /// A malformed native map must surface as the typed `malformed_response`
+  /// failure, never as the raw `TypeError` a direct cast throws.
+  static Map<String, Object?>? _stringKeyed(Map raw) {
+    for (final key in raw.keys) {
+      if (key is! String) return null;
+    }
+    return Map<String, Object?>.from(raw);
+  }
 
   static AppFailure _malformedBlock(Object? raw) => AppFailure.unexpected(
     message: 'A recognition block carried no text string: $raw',

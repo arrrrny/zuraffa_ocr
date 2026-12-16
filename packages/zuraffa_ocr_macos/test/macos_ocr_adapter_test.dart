@@ -179,6 +179,29 @@ void main() {
       await platform.dispose();
       await platform.dispose();
       expect(platform.isDisposed, isTrue);
+      expect(
+        ocrPlatform,
+        isNot(same(platform)),
+        reason: 'a disposed adapter must not keep answering as the port',
+      );
+    });
+
+    test('an injected timeout bounds an injected channel', () async {
+      final platform = createMacosOcrPlatform(
+        channel: MacosOcrChannel(
+          invoke: (_, _) => Completer<Map<String, Object?>>().future,
+        ),
+        timeout: const Duration(milliseconds: 20),
+      );
+
+      final result = await platform.recognize(
+        imageBytes: Uint8List(0),
+        languages: const [],
+        fast: false,
+        context: context,
+      );
+
+      expect(result.errorOrNull, isA<TimeoutFailure>());
     });
 
     test('without a wired channel registration stays safe and typed', () async {

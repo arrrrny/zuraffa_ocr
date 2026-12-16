@@ -36,9 +36,12 @@ jobs:
           dart pub get
       - name: sweep and grade
         run: |
+          # mutation_gate.sh cds into packages/zuraffa_ocr before exec, and the
+          # gate resolves --out against that cwd: root the report path on the
+          # workspace so the upload step below finds it.
           ./scripts/mutation_gate.sh \
             --shard "${{ github.event.inputs.shard || '1/1' }}" \
-            --out mutation-out
+            --out "$GITHUB_WORKSPACE/mutation-out"
       - name: upload report
         if: always()
         uses: actions/upload-artifact@v4

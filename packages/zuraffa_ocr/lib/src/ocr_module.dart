@@ -11,7 +11,7 @@ class OcrModule extends ZfaModule {
   ///
   /// [platform] pins the implementation (a test fake, or an adapter the
   /// composition already resolved); when absent the process-wide
-  /// [ocrPlatform] registry is used and reset on [stop].
+  /// [ocrPlatform] registry is used and released on [stop].
   OcrModule({this.platform, this.computePool = const InlineComputePool()});
 
   /// The pinned platform implementation, or `null` to use the registry.
@@ -21,7 +21,7 @@ class OcrModule extends ZfaModule {
   final ZfaComputePool computePool;
 
   OcrService? _service;
-  bool _ownsRegistryPlatform = false;
+  OcrPlatform? _registryPlatform;
 
   @override
   String get id => 'zuraffa_ocr';
@@ -39,8 +39,8 @@ class OcrModule extends ZfaModule {
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
     if (_service != null) return const Result.ok(null);
     final pinned = platform;
-    _ownsRegistryPlatform = pinned == null;
     final resolved = pinned ?? ocrPlatform;
+    _registryPlatform = pinned == null ? resolved : null;
     _service = OcrService(
       port: PlatformOcrPort(platform: resolved, ownsPlatform: true),
       computePool: computePool,
@@ -58,9 +58,10 @@ class OcrModule extends ZfaModule {
     if (service == null) return;
     _service = null;
     await service.dispose();
-    if (_ownsRegistryPlatform) {
-      _ownsRegistryPlatform = false;
-      await resetOcrPlatformForTesting();
+    final registryPlatform = _registryPlatform;
+    if (registryPlatform != null) {
+      _registryPlatform = null;
+      releaseOcrPlatform(registryPlatform);
     }
   }
 }

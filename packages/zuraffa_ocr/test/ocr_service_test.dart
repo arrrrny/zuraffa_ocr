@@ -164,6 +164,39 @@ void main() {
       expect(port.lastRequest!.imageBytes, isNotEmpty);
     });
 
+    test('an upright image within bounds reaches the port untouched', () async {
+      final port = _RecordingPort();
+      final service = OcrService(port: port);
+      final request = _request();
+
+      await service.recognize(request, context: context);
+
+      expect(
+        port.lastRequest!.imageBytes,
+        same(request.imageBytes),
+        reason: 'no orientation bake and no downscale means no re-encode',
+      );
+    });
+
+    test('an oversized image is downscaled before the port', () async {
+      final image = img.Image(width: 4196, height: 100);
+      final request = OcrRequest(
+        imageBytes: Uint8List.fromList(img.encodePng(image)),
+        languages: const [],
+        fast: false,
+      );
+      final port = _RecordingPort();
+      final service = OcrService(port: port);
+
+      await service.recognize(request, context: context);
+
+      final prepared = img.decodeImage(
+        Uint8List.fromList(port.lastRequest!.imageBytes),
+      )!;
+      expect(prepared.width, 4096, reason: 'the longest edge is bounded');
+      expect(prepared.height, lessThan(100));
+    });
+
     test('a cancelled context never reaches the port', () async {
       final cancellation = CancellationToken();
       final cancelled = ZfaContext.root(cancellation: cancellation);

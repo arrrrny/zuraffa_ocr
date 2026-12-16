@@ -9,17 +9,23 @@ IosOcrPlatform createIosOcrPlatform({
   IosOcrChannel? channel,
   Duration? timeout,
 }) {
-  final wired =
-      channel ??
-      IosOcrChannel(
-        invoke: (_, _) async => {
-          'error': {
-            'code': 'channel_not_wired',
-            'message': 'No iOS channel was injected — pass one to createIosOcrPlatform.',
-          },
+  final IosOcrChannel wired;
+  if (channel == null) {
+    wired = IosOcrChannel(
+      invoke: (_, _) async => {
+        'error': {
+          'code': 'channel_not_wired',
+          'message':
+              'No iOS channel was injected — pass one to createIosOcrPlatform.',
         },
-        timeout: timeout ?? const Duration(seconds: 30),
-      );
+      },
+      timeout: timeout ?? const Duration(seconds: 30),
+    );
+  } else if (timeout == null) {
+    wired = channel;
+  } else {
+    wired = IosOcrChannel(invoke: channel.invoke, timeout: timeout);
+  }
   return IosOcrPlatform(channel: wired);
 }
 

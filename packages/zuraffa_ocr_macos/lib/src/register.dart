@@ -9,19 +9,24 @@ MacosOcrPlatform createMacosOcrPlatform({
   MacosOcrChannel? channel,
   Duration? timeout,
 }) {
-  final wired =
-      channel ??
-      MacosOcrChannel(
-        invoke: (_, _) async => {
-          'error': {
-            'code': 'channel_not_wired',
-            'message':
-                'No macOS channel was injected — pass one to '
-                'createMacosOcrPlatform.',
-          },
+  final MacosOcrChannel wired;
+  if (channel == null) {
+    wired = MacosOcrChannel(
+      invoke: (_, _) async => {
+        'error': {
+          'code': 'channel_not_wired',
+          'message':
+              'No macOS channel was injected — pass one to '
+              'createMacosOcrPlatform.',
         },
-        timeout: timeout ?? const Duration(seconds: 30),
-      );
+      },
+      timeout: timeout ?? const Duration(seconds: 30),
+    );
+  } else if (timeout == null) {
+    wired = channel;
+  } else {
+    wired = MacosOcrChannel(invoke: channel.invoke, timeout: timeout);
+  }
   return MacosOcrPlatform(channel: wired);
 }
 

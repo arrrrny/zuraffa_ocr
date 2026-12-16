@@ -215,6 +215,35 @@ void main() {
 
       expect(decoded.errorOrNull?.code, 'malformed_response');
     });
+
+    test(
+      'a block map with non-string keys is a malformed_response failure',
+      () {
+        final decoded = OcrWire.decodeText({
+          'text': 'x',
+          'blocks': [
+            {1: 'nope'},
+          ],
+        });
+
+        expect(decoded.errorOrNull?.code, 'malformed_response');
+      },
+    );
+
+    test('a rect map with non-string keys decodes as an absent rect', () {
+      final decoded = OcrWire.decodeText({
+        'text': 'x',
+        'blocks': [
+          {
+            'text': 'x',
+            'rect': {1: 2},
+          },
+        ],
+      });
+
+      expect(decoded.valueOrNull?.blocks.single.left, 0);
+      expect(decoded.valueOrNull?.blocks.single.width, 0);
+    });
   });
 
   group('OcrPlatformRegistry', () {
@@ -255,6 +284,30 @@ void main() {
 
       expect(platform.disposed, 1);
     });
+
+    test(
+      'release detaches the registered port without a second dispose',
+      () async {
+        final platform = _RecordingPlatform();
+        registerOcrPlatform(platform);
+
+        releaseOcrPlatform(platform);
+
+        expect(ocrPlatform, isNot(same(platform)));
+        expect(platform.disposed, 0, reason: 'release never disposes');
+      },
+    );
+
+    test(
+      'release leaves a platform the registry does not hold alone',
+      () async {
+        final platform = _RecordingPlatform();
+
+        releaseOcrPlatform(platform);
+
+        expect(platform.disposed, 0);
+      },
+    );
   });
 }
 
