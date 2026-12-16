@@ -1,7 +1,7 @@
-/// zuraffa_ocr_ios — the iOS adapter of the
-/// `zuraffa_ocr` federated plugin: factory, channel, port.
+/// zuraffa_ocr_ios — the iOS implementation of the federated OCR platform
+/// interface (Apple Vision).
 library;
 
-export 'src/register.dart';
 export 'src/ios_ocr_channel.dart';
-export 'src/ios_ocr_port.dart';
+export 'src/ios_ocr_platform.dart';
+export 'src/register.dart';

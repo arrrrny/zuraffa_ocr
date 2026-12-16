@@ -1,3 +1,13 @@
+## 8.0.0-dev.1 - 2026-12-16
+
+- Replaced the WASM compile/invoke surface with the federated `OcrPlatform`
+  recognition contract: `recognize` over an injected channel, honoring
+  `ZfaContext` at both ends of the call.
+- Apple Vision taxonomy: no-text is a typed not-found, request failures keep
+  their native code, unknown codes stay non-retryable.
+- Dropped the committed `xml: 7.1.0` override; bumped to the 8.0.0-dev line;
+  added `api.txt`.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

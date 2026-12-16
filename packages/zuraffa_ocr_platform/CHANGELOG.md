@@ -1,3 +1,12 @@
+## 8.0.0-dev.1 - 2026-12-16
+
+- Rewrote the package as the endorsed federated platform interface:
+  `OcrPlatform` over `ZfaPlatformPort`, the resettable
+  `ZfaPlatformPortRegistry`, the `ZfaContext`-honoring `PlatformOcrEnvelope`
+  over `ZfaPlatformCallGuard`, and the shared `OcrWire` contract.
+- Dropped the committed `xml: 7.1.0` override; bumped `zuraffa_core` to
+  `^8.0.0-dev.41`; added `api.txt`.
+
 ## 7.6.1 - 2026-11-20
 
 - Fleet alignment to 7.6.1 and pub.dev 160/160 pana compliance.

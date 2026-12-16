@@ -1,30 +1,29 @@
 # zuraffa_ocr_macos
 
-macOS adapter for the [zuraffa_ocr](https://github.com/arrrrrny/zuraffa_ocr) federated monorepo:
-the Ocr port over an injected platform channel, with the shared
-envelope machinery from `zuraffa_ocr_platform` and a typed failure taxonomy
-as pure data.
+macOS implementation of the federated OCR platform interface in the
+[zuraffa_ocr](https://github.com/arrrrny/zuraffa_ocr) monorepo: Apple Vision
+text recognition over an injected platform channel, honoring `ZfaContext`.
 
 The channel transport is injected — no Flutter plugin boilerplate, no
 native code in this repo. The consuming app (or a native shell) supplies
-the `ChannelInvoke` seam:
+the `OcrChannelInvoke` seam:
 
 ```dart
-import 'package:zuraffa_ocr/zuraffa_ocr.dart';
 import 'package:zuraffa_ocr_macos/zuraffa_ocr_macos.dart';
 
-void register() {
-  final port = createMacosOcrPort(
+Future<void> register() async {
+  await registerWith(
     channel: MacosOcrChannel(
       invoke: (method, args) => nativeBridge.call(method, args),
     ),
   );
-  // Compose the port into OcrModule(port: port) or OcrService(port: port).
 }
 ```
 
 Without an injected channel every call surfaces the typed
-`channel_not_wired` failure instead of hanging.
+`channel_not_wired` failure instead of hanging. The Vision taxonomy maps
+no-text to a typed not-found, request failures to non-retryable failures
+keeping the native code, and an unavailable service to a retryable one.
 
 ## Develop
 

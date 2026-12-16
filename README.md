@@ -13,20 +13,31 @@
 
 # zuraffa_ocr — monorepo
 
-Typed OCR support for the Zuraffa ecosystem: a pure-Dart port, recognition lifecycle, and typed failures behind an injected platform channel with federated adapters.
+Typed OCR support for the Zuraffa ecosystem: a Zorphy v3 OCR domain
+(`OcrRequest` / `OcrResult` / `OcrTextBlock`), a federated platform interface
+over `ZfaPlatformPort`, and native Vision / ML Kit adapters behind an injected
+platform channel.
 
 Built on the [Zuraffa](https://pub.dev/packages/zuraffa) framework as part
 of the zuraffa-native package family (EPIC #214).
+
+## Install
+
+```yaml
+dependencies:
+  zuraffa_ocr: ^8.0.0-dev.1
+  zuraffa_ocr_macos: ^8.0.0-dev.1   # or _ios / _android
+```
 
 ## Packages
 
 | Package | Description |
 | --- | --- |
-| [`packages/zuraffa_ocr`](packages/zuraffa_ocr/) | App-facing package: `OcrPort`, `OcrService`, typed failures + DI registration |
-| [`packages/zuraffa_ocr_platform`](packages/zuraffa_ocr_platform/) | Shared channel-envelope core over an injected platform channel |
-| [`packages/zuraffa_ocr_android`](packages/zuraffa_ocr_android/) | Android adapter (typed taxonomy over the injected channel) |
-| [`packages/zuraffa_ocr_ios`](packages/zuraffa_ocr_ios/) | iOS adapter (typed taxonomy over the injected channel) |
-| [`packages/zuraffa_ocr_macos`](packages/zuraffa_ocr_macos/) | macOS adapter (typed taxonomy over the injected channel) |
+| [`packages/zuraffa_ocr`](packages/zuraffa_ocr/) | App-facing package: the Zorphy v3 OCR domain, `OcrPort`, `OcrService.recognize` and `OcrModule` |
+| [`packages/zuraffa_ocr_platform`](packages/zuraffa_ocr_platform/) | The endorsed federated platform interface: `OcrPlatform` over `ZfaPlatformPort`, the resettable registry and the `ZfaContext`-honoring channel envelope |
+| [`packages/zuraffa_ocr_android`](packages/zuraffa_ocr_android/) | Android implementation (ML Kit Text Recognition v2 taxonomy over the injected channel) |
+| [`packages/zuraffa_ocr_ios`](packages/zuraffa_ocr_ios/) | iOS implementation (Apple Vision taxonomy over the injected channel) |
+| [`packages/zuraffa_ocr_macos`](packages/zuraffa_ocr_macos/) | macOS implementation (Apple Vision taxonomy over the injected channel) |
 
 Publish from each package directory (`packages/<name>`); the federated
 siblings depend on each other via hosted dependencies — see
@@ -34,4 +45,4 @@ siblings depend on each other via hosted dependencies — see
 
 See [`specs/`](specs/) for the spec-driven development records.
 
-Repository: https://github.com/arrrrrny/zuraffa_ocr
+Repository: https://github.com/arrrrny/zuraffa_ocr

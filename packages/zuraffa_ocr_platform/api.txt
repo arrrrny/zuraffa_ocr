@@ -1,0 +1,87 @@
+environment:
+  sdk: ^3.13.0
+package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart:
+  ocrPlatform (static getter: OcrPlatform)
+  ocrPlatformMissingCode (static const getter: String = 'platform_missing_plugin')
+  ocrPlatformRegistry (static getter: ZfaPlatformPortRegistry<OcrPlatform>)
+  disposeOcrPlatform (function: Future<void> Function())
+  registerOcrPlatform (function: void Function(OcrPlatform))
+  releaseOcrPlatform (function: void Function(OcrPlatform))
+  resetOcrPlatformForTesting (function: Future<void> Function())
+  ChannelOcrPlatform (class extends Object implements OcrPlatform, abstract):
+    new (const constructor: ChannelOcrPlatform Function({required PlatformOcrEnvelope envelope}))
+    envelope (getter: PlatformOcrEnvelope)
+    recognize (method: Future<Result<OcrPlatformText, AppFailure>> Function({required ZfaContext context, required bool fast, required Uint8List imageBytes, required List<String> languages}))
+  OcrPlatform (class extends Object implements ZfaPlatformPort, abstract, interface):
+    isAvailable (getter: bool)
+    recognize (method: Future<Result<OcrPlatformText, AppFailure>> Function({required ZfaContext context, required bool fast, required Uint8List imageBytes, required List<String> languages}))
+    register (method: Future<void> Function())
+  OcrPlatformText (class extends Object, final):
+    new (const constructor: OcrPlatformText Function({required List<OcrPlatformTextBlock> blocks, String? language, required String text}))
+    blocks (getter: List<OcrPlatformTextBlock>)
+    language (getter: String?)
+    text (getter: String)
+  OcrPlatformTextBlock (class extends Object, final):
+    new (const constructor: OcrPlatformTextBlock Function({required double confidence, int height = 0, String? language, int left = 0, required String text, int top = 0, int width = 0}))
+    confidence (getter: double)
+    height (getter: int)
+    language (getter: String?)
+    left (getter: int)
+    text (getter: String)
+    top (getter: int)
+    width (getter: int)
+    toWire (method: Map<String, Object?> Function())
+  OcrWire (class extends Object, abstract, final):
+    keyBlocks (static const getter: String = 'blocks')
+    keyConfidence (static const getter: String = 'confidence')
+    keyFast (static const getter: String = 'fast')
+    keyHeight (static const getter: String = 'height')
+    keyImageBytes (static const getter: String = 'imageBytes')
+    keyLanguage (static const getter: String = 'language')
+    keyLanguages (static const getter: String = 'languages')
+    keyLeft (static const getter: String = 'left')
+    keyRect (static const getter: String = 'rect')
+    keyText (static const getter: String = 'text')
+    keyTop (static const getter: String = 'top')
+    keyWidth (static const getter: String = 'width')
+    methodIsSupported (static const getter: String = 'isSupported')
+    methodRecognize (static const getter: String = 'recognize')
+    decodeText (static method: Result<OcrPlatformText, AppFailure> Function(Map<String, Object?>?))
+    requestArgs (static method: Map<String, Object?> Function({required bool fast, required Uint8List imageBytes, required List<String> languages}))
+  PlatformOcrEnvelope (class extends Object):
+    new (const constructor: PlatformOcrEnvelope Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, AppFailure? Function(String, String)? mapNativeError, Duration timeout = Duration(seconds: 30)}))
+    invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
+    mapNativeError (getter: AppFailure? Function(String, String)?)
+    timeout (getter: Duration)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>, {required ZfaContext context}))
+  UnavailableOcrPlatform (class extends Object implements OcrPlatform, final):
+    new (const constructor: UnavailableOcrPlatform Function())
+    isAvailable (getter: bool)
+    dispose (method: Future<void> Function())
+    recognize (method: Future<Result<OcrPlatformText, AppFailure>> Function({required ZfaContext context, required bool fast, required Uint8List imageBytes, required List<String> languages}))
+    register (method: Future<void> Function())
+  OcrChannelInvoke (type alias for FutureOr<Object?> Function(String, Map<String, Object?>))
+  OcrNativeErrorMapper (type alias for AppFailure? Function(String, String))
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+dart:core:
+  Duration (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+  bool (referenced)
+  double (referenced)
+  int (referenced)
+dart:typed_data:
+  Uint8List (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.41):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.41):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.41):
+  Result (referenced)
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.41):
+  ZfaPlatformPort (referenced)
+  ZfaPlatformPortRegistry (referenced)

@@ -1,0 +1,113 @@
+name: CI
+
+# GitHub Actions is billing-blocked on the fleet's private repos; this repo is
+# public, so the checks below really run. Keep the workflow least-privilege and
+# cancel superseded runs instead of queueing them.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Cap test concurrency on every runner: one un-capped suite has starved a
+  # shared host before (forklift#176).
+  DART_TEST_CONCURRENCY: 2
+
+jobs:
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+      - name: dart format
+        run: dart format --output=none --set-exit-if-changed packages
+
+  analyze:
+    name: analyze (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - zuraffa_ocr
+          - zuraffa_ocr_platform
+          - zuraffa_ocr_android
+          - zuraffa_ocr_ios
+          - zuraffa_ocr_macos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+      - name: resolve
+        run: |
+          ./scripts/setup_local_overrides.sh
+          cd packages/${{ matrix.package }}
+          dart pub get
+      - name: analyze
+        run: cd packages/${{ matrix.package }} && dart analyze --fatal-infos
+
+  test:
+    name: test (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - zuraffa_ocr
+          - zuraffa_ocr_platform
+          - zuraffa_ocr_android
+          - zuraffa_ocr_ios
+          - zuraffa_ocr_macos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+      - name: resolve
+        run: |
+          ./scripts/setup_local_overrides.sh
+          cd packages/${{ matrix.package }}
+          dart pub get
+      - name: test
+        run: cd packages/${{ matrix.package }} && dart test -j 2
+
+  api:
+    name: api (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - zuraffa_ocr
+          - zuraffa_ocr_platform
+          - zuraffa_ocr_android
+          - zuraffa_ocr_ios
+          - zuraffa_ocr_macos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+      - name: resolve
+        run: |
+          ./scripts/setup_local_overrides.sh
+          cd packages/${{ matrix.package }}
+          dart pub get
+      - name: api summary check
+        run: cd packages/${{ matrix.package }} && dart run api_summary --check

@@ -1,7 +1,7 @@
-/// zuraffa_ocr_macos — the macOS adapter of the
-/// `zuraffa_ocr` federated plugin: factory, channel, port.
+/// zuraffa_ocr_macos — the macOS implementation of the federated OCR
+/// platform interface (Apple Vision).
 library;
 
-export 'src/register.dart';
 export 'src/macos_ocr_channel.dart';
-export 'src/macos_ocr_port.dart';
+export 'src/macos_ocr_platform.dart';
+export 'src/register.dart';

@@ -1,0 +1,51 @@
+name: mutation
+
+# The 100% mutation gate is hours long, so it never runs on a PR: a nightly
+# sweep plus an on-demand sharded run keep the launch cost bounded.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      shard:
+        description: 'Shard to sweep, as i/n (default: 1/1)'
+        required: false
+        default: '1/1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mutation:
+    name: mutation (${{ github.event.inputs.shard || '1/1' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+      - name: resolve
+        run: |
+          ./scripts/setup_local_overrides.sh
+          cd packages/zuraffa_ocr
+          dart pub get
+      - name: sweep and grade
+        run: |
+          # mutation_gate.sh cds into packages/zuraffa_ocr before exec, and the
+          # gate resolves --out against that cwd: root the report path on the
+          # workspace so the upload step below finds it.
+          ./scripts/mutation_gate.sh \
+            --shard "${{ github.event.inputs.shard || '1/1' }}" \
+            --out "$GITHUB_WORKSPACE/mutation-out"
+      - name: upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: mutation-out
+          if-no-files-found: ignore

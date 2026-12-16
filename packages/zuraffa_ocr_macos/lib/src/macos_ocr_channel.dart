@@ -1,33 +1,20 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
 
-/// The macOS channel: the shared
-/// [PlatformOcrEnvelope] machinery with the macOS
-/// taxonomy as a pure data set.
-class MacosOcrChannel {
-  final ChannelInvoke invoke;
-  final Duration timeout;
+/// The macOS channel: the shared [PlatformOcrEnvelope] machinery configured
+/// with the Apple Vision taxonomy as a pure data set.
+class MacosOcrChannel extends PlatformOcrEnvelope {
+  /// Creates the channel over an injected transport.
+  MacosOcrChannel({required super.invoke, super.timeout})
+    : super(mapNativeError: mapVisionError);
 
-  const MacosOcrChannel({
-    required this.invoke,
-    this.timeout = const Duration(seconds: 30),
-  });
-
-  Future<Result<Map<String, Object?>?, AppFailure>> call(
-    String method,
-    Map<String, Object?> args,
-  ) => PlatformOcrEnvelope(
-    invoke: invoke,
-    timeout: timeout,
-    mapNativeError: _mapNativeError,
-  ).call(method, args);
-
-  /// Maps the native macOS taxonomy onto the typed failure vocabulary:
-  /// a cancelled call, a timeout, a denied permission, an unauthenticated
-  /// session and an unavailable OCR service each get their own variant;
-  /// everything else (including unknown codes) is a non-retryable
-  /// `UnexpectedFailure` preserving the code.
-  static AppFailure _mapNativeError(String code, String message) =>
+  /// Maps the Vision taxonomy onto the typed failure vocabulary.
+  ///
+  /// `VNError` surfaces as a request failure with no text found or a bad
+  /// image; permission and cancellation are the platform's, not Vision's.
+  /// Everything unknown stays a non-retryable `UnexpectedFailure` preserving
+  /// the native code.
+  static AppFailure? mapVisionError(String code, String message) =>
       switch (code) {
         'user_cancelled' => AppFailure.cancelled(message: message, code: code),
         'timeout' => AppFailure.timeout(message: message, code: code),
@@ -40,6 +27,7 @@ class MacosOcrChannel {
           code: code,
         ),
         'api_unavailable' => AppFailure.network(message: message, code: code),
+        'vision_no_text' => AppFailure.notFound(message: message, code: code),
         _ => AppFailure.unexpected(message: message, code: code),
       };
 }
