@@ -4,3 +4,4 @@ coverage/
 pubspec.lock
 .DS_Store
 pubspec_overrides.yaml
+.zread/
