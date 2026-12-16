@@ -6,6 +6,7 @@ package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart:
   ocrPlatformRegistry (static getter: ZfaPlatformPortRegistry<OcrPlatform>)
   disposeOcrPlatform (function: Future<void> Function())
   registerOcrPlatform (function: void Function(OcrPlatform))
+  releaseOcrPlatform (function: void Function(OcrPlatform))
   resetOcrPlatformForTesting (function: Future<void> Function())
   ChannelOcrPlatform (class extends Object implements OcrPlatform, abstract):
     new (const constructor: ChannelOcrPlatform Function({required PlatformOcrEnvelope envelope}))
