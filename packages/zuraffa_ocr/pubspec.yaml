@@ -12,7 +12,7 @@ environment:
 dependencies:
   image: ^4.13.1
   zorphy_annotation: ^3.9.5
-  zuraffa_core: ^8.0.0-dev.41
+  zuraffa_core: ^8.0.0-dev.45
   zuraffa_ocr_platform: ^8.0.0-dev.45
 
 dev_dependencies:
