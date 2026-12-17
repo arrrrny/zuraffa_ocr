@@ -3,7 +3,7 @@ name: zuraffa_ocr_android
 description: >-
   Android implementation of the federated OCR platform interface: ML Kit
   Text Recognition v2 behind a typed channel, honoring ZfaContext.
-version: 8.0.0-dev.46
+version: 8.0.0-dev.47
 homepage: https://zuraffa.com
 
 environment:
@@ -11,8 +11,8 @@ environment:
 
 dependencies:
   zuraffa_core: ^8.0.0-dev.45
-  zuraffa_ocr: ^8.0.0-dev.46
-  zuraffa_ocr_platform: ^8.0.0-dev.46
+  zuraffa_ocr: ^8.0.0-dev.47
+  zuraffa_ocr_platform: ^8.0.0-dev.47
 
 dev_dependencies:
   api_summary: ^1.3.1
