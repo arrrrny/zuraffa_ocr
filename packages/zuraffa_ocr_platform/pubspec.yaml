@@ -4,7 +4,7 @@ description: >-
   The endorsed federated platform interface for OCR: OcrPlatform over
   ZfaPlatformPort, the resettable registry, the shared channel envelope
   honoring ZfaContext, and the wire contract.
-version: 8.0.0-dev.1
+version: 8.0.0-dev.45
 homepage: https://zuraffa.com
 
 environment:
@@ -25,3 +25,9 @@ topics:
   - ocr
   - clean-architecture
   - zuraffa
+
+# Fleet dev policy: xml pinned to the latest release; sibling fleet
+# checkouts resolve not-yet-published constraints locally.
+# dependency_overrides are stripped on publish.
+dependency_overrides:
+  xml: 7.1.0
