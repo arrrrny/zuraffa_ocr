@@ -3,7 +3,7 @@ name: zuraffa_ocr
 description: >-
   Typed OCR support for the Zuraffa ecosystem: a Zorphy v3 OCR domain, a
   federated platform interface, and native Vision / ML Kit adapters.
-version: 8.0.0-dev.47
+version: 8.0.0-dev.49
 homepage: https://zuraffa.com
 
 environment:
