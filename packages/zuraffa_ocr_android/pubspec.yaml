@@ -10,9 +10,9 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.45
-  zuraffa_ocr: ^8.0.0-dev.49
-  zuraffa_ocr_platform: ^8.0.0-dev.49
+  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_ocr: ^8.0.0-dev.51
+  zuraffa_ocr_platform: ^8.0.0-dev.51
 
 dev_dependencies:
   api_summary: ^1.3.1
