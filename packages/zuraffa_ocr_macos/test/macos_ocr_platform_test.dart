@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ocr_macos/zuraffa_ocr_macos.dart';
-import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
+import 'package:zuraffa_ocr_platform_interface/zuraffa_ocr_platform_interface.dart';
 
 void main() {
   late ZfaContext context;

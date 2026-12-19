@@ -3,7 +3,7 @@
 /// A Zorphy v3 OCR domain (`OcrRequest` / `OcrResult` / `OcrTextBlock`), the
 /// typed `OcrPort` and `OcrService.recognize` facade, and the `OcrModule`
 /// composition unit. OS adapters implement the federated
-/// `zuraffa_ocr_platform` interface over an injected platform channel.
+/// `zuraffa_ocr_platform_interface` interface over an injected platform channel.
 library;
 
 export 'src/domain/ocr_request/ocr_request.dart';

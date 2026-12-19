@@ -1,0 +1,3 @@
+# Calibrated on the Linux CI runner (ubuntu-latest measurement,
+# 2026-12-19). One number: the calibrated floor for every host.
+89
