@@ -8,6 +8,7 @@ homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.13.0
+  flutter: ">=1.10.0"
 resolution: workspace
 
 dependencies:
