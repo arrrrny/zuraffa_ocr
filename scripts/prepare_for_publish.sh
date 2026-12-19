@@ -26,11 +26,11 @@ echo -e "${GREEN}Created branch $BRANCH${NC}"
 # Bump every package version and align in-family constraints to ^VERSION.
 # -i.bak is the in-place form BSD and GNU sed both accept (bare -i '' is
 # macOS-only; GNU sed dies on it).
-for pkg in "zuraffa_ocr" "zuraffa_ocr_platform" "zuraffa_ocr_android" "zuraffa_ocr_ios" "zuraffa_ocr_macos"; do
+for pkg in "zuraffa_ocr" "zuraffa_ocr_platform_interface" "zuraffa_ocr_android" "zuraffa_ocr_ios" "zuraffa_ocr_macos"; do
     pubspec="packages/$pkg/pubspec.yaml"
     sed -i.bak -E "s/^version: .*/version: $VERSION/" "$pubspec" && rm -f "$pubspec.bak"
     sed -i.bak -E "/^( *zuraffa_ocr: \^)/s|.*|  zuraffa_ocr: ^$VERSION|" "$pubspec" && rm -f "$pubspec.bak"
-    sed -i.bak -E "/^( *zuraffa_ocr_platform: \^)/s|.*|  zuraffa_ocr_platform: ^$VERSION|" "$pubspec" && rm -f "$pubspec.bak"
+    sed -i.bak -E "/^( *zuraffa_ocr_platform_interface: \^)/s|.*|  zuraffa_ocr_platform_interface: ^$VERSION|" "$pubspec" && rm -f "$pubspec.bak"
     echo -e "${BLUE}$pkg -> $VERSION (in-family deps ^$VERSION)${NC}"
 done
 
@@ -45,7 +45,7 @@ if [ -z "$ENTRY" ]; then
 
 - $LAST_SUBJECT"
 fi
-for pkg in "zuraffa_ocr" "zuraffa_ocr_platform" "zuraffa_ocr_android" "zuraffa_ocr_ios" "zuraffa_ocr_macos"; do
+for pkg in "zuraffa_ocr" "zuraffa_ocr_platform_interface" "zuraffa_ocr_android" "zuraffa_ocr_ios" "zuraffa_ocr_macos"; do
     f="packages/$pkg/CHANGELOG.md"
     grep -q "^## $VERSION" "$f" && continue
     printf '%s\n\n' "$ENTRY" | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"

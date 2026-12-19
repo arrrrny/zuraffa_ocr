@@ -1,5 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
+import 'package:zuraffa_ocr_platform_interface/zuraffa_ocr_platform_interface.dart';
 
 import 'ocr_service.dart';
 import 'platform_ocr_port.dart';
@@ -57,7 +57,7 @@ class OcrModule extends ZfaModule {
     final service = _service;
     if (service == null) return;
     _service = null;
-    await service.dispose();
+    await service.dispose(ZfaContext.root());
     final registryPlatform = _registryPlatform;
     if (registryPlatform != null) {
       _registryPlatform = null;

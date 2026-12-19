@@ -1,5 +1,5 @@
 # Federated plugin monorepo created by `zfa package create-plugin` (issue #1604).
-name: zuraffa_ocr_platform
+name: zuraffa_ocr_platform_interface
 description: >-
   The endorsed federated platform interface for OCR: OcrPlatform over
   ZfaPlatformPort, the resettable registry, the shared channel envelope
@@ -9,6 +9,7 @@ homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.13.0
+resolution: workspace
 
 dependencies:
   zuraffa_core: ^8.0.0-dev.51
@@ -26,8 +27,3 @@ topics:
   - clean-architecture
   - zuraffa
 
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
-dependency_overrides:
-  xml: 7.1.0

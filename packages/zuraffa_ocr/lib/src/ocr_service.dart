@@ -54,6 +54,15 @@ class OcrService {
     return result;
   }
 
-  /// Releases the port's resources.
-  Future<void> dispose() => port.dispose();
+  /// Releases the port's resources under [context].
+  ///
+  /// The trusted-boundary contract (ZFA006) applies even to teardown: the
+  /// caller's context is honored first, and the outcome is a typed `Result`
+  /// instead of a raw exception.
+  Future<Result<void, AppFailure>> dispose(ZfaContext context) async {
+    final abort = context.abortFailure;
+    if (abort != null) return Result.err(abort);
+    await port.dispose();
+    return const Result.ok(null);
+  }
 }
