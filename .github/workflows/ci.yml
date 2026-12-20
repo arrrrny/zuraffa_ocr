@@ -1,8 +1,9 @@
 name: CI
 
-# GitHub Actions is billing-blocked on the fleet's private repos; this repo is
-# public, so the checks below really run. Keep the workflow least-privilege and
-# cancel superseded runs instead of queueing them.
+# This repository is public, so these checks really run. The launch gate is a
+# SHA-pinned caller of the fleet's reusable federated-plugin workflow, plus the
+# package's own proof, TDD, coverage and API-golden steps. Least privilege: the
+# workflows only read the checkout.
 on:
   push:
     branches: [master]
@@ -17,74 +18,82 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Cap test concurrency on every runner: one un-capped suite has starved a
-  # shared host before (forklift#176).
+  # The shared-host cap: one un-capped suite has starved a host before
+  # (forklift#176).
   DART_TEST_CONCURRENCY: 2
 
 jobs:
-  format:
-    name: format
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: dart-lang/setup-dart@v1
-      - name: dart format
-        run: dart format --output=none --set-exit-if-changed packages
+  federated:
+    name: federated
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@5f934294b1b84426e102887a5ddad921f7cb7c99
+    with:
+      test-concurrency: 2
 
-  analyze:
-    name: analyze (${{ matrix.package }})
+  proof:
+    name: proof (root and every member)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - name: resolve
+        run: dart pub get
+      - name: proof check on the workspace and every member
+        run: |
+          dart run zuraffa_codegen:zfa proof check
+          for member in packages/*/; do
+            (cd "$member" && dart run zuraffa_codegen:zfa proof check)
+          done
+
+  tdd:
+    name: tdd (test-first evidence)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - name: resolve
+        run: dart pub get
+      - name: verify test-first evidence per package
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          base="${BASE_REF:-master}"
+          git fetch --no-tags origin "$base"
+          for member in packages/*/; do
+            (cd "$member" && dart run zuraffa_codegen:zfa tdd verify --branch --base "origin/$base")
+          done
+
+  coverage:
+    name: coverage (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         package:
           - zuraffa_ocr
-          - zuraffa_ocr_platform
+          - zuraffa_ocr_platform_interface
           - zuraffa_ocr_android
           - zuraffa_ocr_ios
           - zuraffa_ocr_macos
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
       - name: resolve
-        run: |
-          ./scripts/setup_local_overrides.sh
-          cd packages/${{ matrix.package }}
-          dart pub get
-      - name: analyze
-        run: cd packages/${{ matrix.package }} && dart analyze --fatal-infos
-
-  test:
-    name: test (${{ matrix.package }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        package:
-          - zuraffa_ocr
-          - zuraffa_ocr_platform
-          - zuraffa_ocr_android
-          - zuraffa_ocr_ios
-          - zuraffa_ocr_macos
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: dart-lang/setup-dart@v1
-      - name: resolve
-        run: |
-          ./scripts/setup_local_overrides.sh
-          cd packages/${{ matrix.package }}
-          dart pub get
-      - name: test
-        run: cd packages/${{ matrix.package }} && dart test -j 2
+        run: dart pub get
+      - name: coverage floor
+        working-directory: packages/${{ matrix.package }}
+        run: >-
+          dart run zuraffa_ci:zci coverage
+          --floor-file coverage-floor.txt --test-concurrency 2
 
   api:
     name: api (${{ matrix.package }})
@@ -95,19 +104,17 @@ jobs:
       matrix:
         package:
           - zuraffa_ocr
-          - zuraffa_ocr_platform
+          - zuraffa_ocr_platform_interface
           - zuraffa_ocr_android
           - zuraffa_ocr_ios
           - zuraffa_ocr_macos
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
       - name: resolve
-        run: |
-          ./scripts/setup_local_overrides.sh
-          cd packages/${{ matrix.package }}
-          dart pub get
+        run: dart pub get
       - name: api summary check
-        run: cd packages/${{ matrix.package }} && dart run api_summary --check
+        working-directory: packages/${{ matrix.package }}
+        run: dart run api_summary --check

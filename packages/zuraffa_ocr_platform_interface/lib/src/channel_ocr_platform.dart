@@ -12,7 +12,7 @@ import 'platform_ocr_envelope.dart';
 /// caller's [ZfaContext] at both ends of the call and applies the engine
 /// taxonomy. An OS package supplies only its availability, its registration
 /// and its teardown.
-abstract class ChannelOcrPlatform implements OcrPlatform {
+abstract class ChannelOcrPlatform extends OcrPlatform {
   /// Creates the platform over [envelope].
   const ChannelOcrPlatform({required this.envelope});
 

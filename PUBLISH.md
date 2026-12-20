@@ -8,7 +8,7 @@
 - **Packages** (in publish order — the app package first; the platform core
   and the federated adapters declare their in-family dependencies hosted):
 1. `zuraffa_ocr`
-2. `zuraffa_ocr_platform`
+2. `zuraffa_ocr_platform_interface`
 3. `zuraffa_ocr_android`
 4. `zuraffa_ocr_ios`
 5. `zuraffa_ocr_macos`

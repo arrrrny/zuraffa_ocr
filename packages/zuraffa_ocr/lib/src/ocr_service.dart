@@ -54,6 +54,19 @@ class OcrService {
     return result;
   }
 
-  /// Releases the port's resources.
-  Future<void> dispose() => port.dispose();
+  /// Releases the port's resources under [context].
+  ///
+  /// Teardown always runs: a done context must not leak whatever the port
+  /// holds, so the abort failure is reported only after [OcrPort.dispose]
+  /// completes. The outcome is a typed `Result` instead of a raw exception.
+  Future<Result<void, AppFailure>> dispose(ZfaContext context) async {
+    try {
+      await port.dispose();
+    } on Object catch (error, stackTrace) {
+      return Result.err(AppFailure.from(error, stackTrace));
+    }
+    final abort = context.abortFailure;
+    if (abort != null) return Result.err(abort);
+    return const Result.ok(null);
+  }
 }

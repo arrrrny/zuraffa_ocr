@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
+import 'package:zuraffa_ocr_platform_interface/zuraffa_ocr_platform_interface.dart';
 
 import 'domain/ocr_request/ocr_request.dart';
 import 'domain/ocr_result/ocr_result.dart';

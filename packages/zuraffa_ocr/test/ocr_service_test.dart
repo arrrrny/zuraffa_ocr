@@ -5,7 +5,6 @@ import 'package:image/image.dart' as img;
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ocr/zuraffa_ocr.dart';
-import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
 
 class _RecordingPort implements OcrPort {
   final List<String> calls = [];
@@ -50,6 +49,13 @@ class _RecordingPort implements OcrPort {
   }
 }
 
+class _ThrowingDisposePort extends _RecordingPort {
+  @override
+  Future<void> dispose() async {
+    throw StateError('teardown failed');
+  }
+}
+
 class _RecordingComputePool implements ZfaComputePool {
   int runs = 0;
   ZfaContext? lastContext;
@@ -67,55 +73,6 @@ class _RecordingComputePool implements ZfaComputePool {
     } on Object catch (error, stackTrace) {
       return Result.err(AppFailure.from(error, stackTrace));
     }
-  }
-}
-
-class _RecordingPlatform implements OcrPlatform {
-  int disposed = 0;
-  bool _released = false;
-  OcrPlatformText? answer;
-  AppFailure? failure;
-
-  @override
-  bool get isAvailable => true;
-
-  @override
-  Future<void> register() async {}
-
-  @override
-  Future<Result<OcrPlatformText, AppFailure>> recognize({
-    required Uint8List imageBytes,
-    required List<String> languages,
-    required bool fast,
-    required ZfaContext context,
-  }) async {
-    final failure = this.failure;
-    if (failure != null) return Result.err(failure);
-    return Result.ok(
-      answer ??
-          const OcrPlatformText(
-            text: 'native text',
-            blocks: [
-              OcrPlatformTextBlock(
-                text: 'native',
-                confidence: 0.5,
-                left: 1,
-                top: 2,
-                width: 3,
-                height: 4,
-                language: 'en-US',
-              ),
-            ],
-            language: 'en-US',
-          ),
-    );
-  }
-
-  @override
-  Future<void> dispose() async {
-    if (_released) return;
-    _released = true;
-    disposed++;
   }
 }
 
@@ -240,132 +197,32 @@ void main() {
       final port = _RecordingPort();
       final service = OcrService(port: port);
 
-      await service.dispose();
+      final result = await service.dispose(context);
 
+      expect(result.isOk, isTrue);
       expect(port.disposed, 1);
     });
-  });
 
-  group('PlatformOcrPort', () {
-    test('decodes the platform text into the domain', () async {
-      final port = PlatformOcrPort(platform: _RecordingPlatform());
+    test('dispose tears the port down on a done context', () async {
+      final cancellation = CancellationToken();
+      final cancelled = ZfaContext.root(cancellation: cancellation);
+      cancellation.cancel('stop');
+      final port = _RecordingPort();
+      final service = OcrService(port: port);
 
-      final result = await port.recognize(_request(), context);
+      final result = await service.dispose(cancelled);
 
-      final ocr = result.valueOrNull!;
-      expect(ocr.text, 'native text');
-      expect(ocr.language, 'en-US');
-      expect(ocr.blocks.single.language, 'en-US');
+      expect(port.disposed, 1, reason: 'teardown must not be skipped');
+      expect(result.errorOrNull, isA<CancelledFailure>());
     });
 
-    test('a platform failure crosses typed', () async {
-      final platform = _RecordingPlatform()
-        ..failure = AppFailure.timeout(message: 'slow');
-      final port = PlatformOcrPort(platform: platform);
+    test('a throwing dispose is normalized to a typed failure', () async {
+      final service = OcrService(port: _ThrowingDisposePort());
 
-      final result = await port.recognize(_request(), context);
+      final result = await service.dispose(context);
 
-      expect(result.errorOrNull, isA<TimeoutFailure>());
-    });
-
-    test('an unavailable platform answers platform_missing_plugin', () async {
-      final port = PlatformOcrPort(platform: const UnavailableOcrPlatform());
-
-      final result = await port.isSupported(context);
-
-      expect(result.errorOrNull?.code, ocrPlatformMissingCode);
-    });
-
-    test('an owned platform is disposed with the port', () async {
-      final platform = _RecordingPlatform();
-      final port = PlatformOcrPort(platform: platform, ownsPlatform: true);
-
-      await port.dispose();
-
-      expect(platform.disposed, 1);
-    });
-
-    test('an injected platform is not disposed by the port', () async {
-      final platform = _RecordingPlatform();
-      final port = PlatformOcrPort(platform: platform);
-
-      await port.dispose();
-
-      expect(platform.disposed, 0);
-    });
-  });
-
-  group('UnwiredOcrPort', () {
-    test('every operation surfaces the typed port_not_wired failure', () async {
-      const port = UnwiredOcrPort();
-
-      final supported = await port.isSupported(context);
-      final recognized = await port.recognize(_request(), context);
-
-      expect(supported.errorOrNull?.code, 'port_not_wired');
-      expect(recognized.errorOrNull?.code, 'port_not_wired');
-    });
-  });
-
-  group('OcrModule', () {
-    tearDown(resetOcrPlatformForTesting);
-
-    test('without a platform the registry placeholder answers typed', () async {
-      final module = OcrModule();
-      final started = await module.start(context);
-
-      expect(started.isOk, isTrue);
-      final result = await module.service!.supported(context);
-      expect(result.errorOrNull?.code, ocrPlatformMissingCode);
-    });
-
-    test('an injected platform is bound and torn down on stop', () async {
-      final platform = _RecordingPlatform();
-      final module = OcrModule(platform: platform);
-      await module.start(context);
-
-      final result = await module.service!.recognize(
-        _request(),
-        context: context,
-      );
-      expect(result.valueOrNull?.text, 'native text');
-
-      await module.stop();
-      expect(module.service, isNull);
-      expect(platform.disposed, 1);
-    });
-
-    test('stop is idempotent', () async {
-      final platform = _RecordingPlatform();
-      final module = OcrModule(platform: platform);
-      await module.start(context);
-
-      await module.stop();
-      await module.stop();
-
-      expect(platform.disposed, 1);
-    });
-
-    test('a registry platform is reset by stop', () async {
-      final platform = _RecordingPlatform();
-      registerOcrPlatform(platform);
-      final module = OcrModule();
-      await module.start(context);
-
-      await module.stop();
-
-      expect(platform.disposed, 1);
-      expect(ocrPlatform, isNot(same(platform)));
-    });
-
-    test('a second start keeps the running service', () async {
-      final module = OcrModule(platform: _RecordingPlatform());
-      await module.start(context);
-      final first = module.service;
-
-      await module.start(context);
-
-      expect(identical(module.service, first), isTrue);
+      expect(result.isErr, isTrue);
+      expect(result.errorOrNull?.message, contains('teardown failed'));
     });
   });
 

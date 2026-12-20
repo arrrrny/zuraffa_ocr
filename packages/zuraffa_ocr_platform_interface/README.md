@@ -1,4 +1,4 @@
-# zuraffa_ocr_platform
+# zuraffa_ocr_platform_interface
 
 The endorsed federated platform interface for OCR in the zuraffa_ocr family:
 

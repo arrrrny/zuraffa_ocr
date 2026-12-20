@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
+import 'package:zuraffa_ocr_platform_interface/zuraffa_ocr_platform_interface.dart';
 
 import 'macos_ocr_channel.dart';
 

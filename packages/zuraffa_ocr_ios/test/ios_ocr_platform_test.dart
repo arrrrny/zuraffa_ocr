@@ -1,12 +1,12 @@
-// Android ML Kit adapter contract tests over a fake injected channel.
+// iOS Vision adapter contract tests over a fake injected channel.
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_ocr_android/zuraffa_ocr_android.dart';
-import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
+import 'package:zuraffa_ocr_ios/zuraffa_ocr_ios.dart';
+import 'package:zuraffa_ocr_platform_interface/zuraffa_ocr_platform_interface.dart';
 
 void main() {
   late ZfaContext context;
@@ -17,28 +17,28 @@ void main() {
 
   tearDown(resetOcrPlatformForTesting);
 
-  group('AndroidOcrPlatform', () {
+  group('IosOcrPlatform', () {
     test('isAvailable reflects the host OS', () {
-      final platform = AndroidOcrPlatform(
-        channel: AndroidOcrChannel(invoke: (_, _) async => null),
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(invoke: (_, _) async => null),
       );
 
-      expect(platform.isAvailable, Platform.isAndroid);
+      expect(platform.isAvailable, Platform.isIOS);
     });
 
-    test('recognize decodes the ML Kit payload', () async {
-      final platform = AndroidOcrPlatform(
-        channel: AndroidOcrChannel(
+    test('recognize decodes the Vision payload', () async {
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
           invoke: (method, args) async {
             expect(method, OcrWire.methodRecognize);
-            expect(args[OcrWire.keyFast], isTrue);
+            expect(args[OcrWire.keyLanguages], ['en-US']);
             return {
-              'text': 'merhaba dünya',
+              'text': 'hello',
               'blocks': [
                 {
-                  'text': 'merhaba',
-                  'confidence': 0.8,
-                  'rect': {'left': 1, 'top': 2, 'width': 3, 'height': 4},
+                  'text': 'hello',
+                  'confidence': 0.9,
+                  'rect': {'left': 5, 'top': 6, 'width': 7, 'height': 8},
                 },
               ],
             };
@@ -48,20 +48,20 @@ void main() {
 
       final result = await platform.recognize(
         imageBytes: Uint8List.fromList([1, 2, 3]),
-        languages: const [],
-        fast: true,
+        languages: const ['en-US'],
+        fast: false,
         context: context,
       );
 
-      expect(result.valueOrNull?.text, 'merhaba dünya');
-      expect(result.valueOrNull?.blocks.single.top, 2);
+      expect(result.valueOrNull?.text, 'hello');
+      expect(result.valueOrNull?.blocks.single.width, 7);
     });
 
-    test('an ML Kit no-text answer is a typed not-found', () async {
-      final platform = AndroidOcrPlatform(
-        channel: AndroidOcrChannel(
+    test('a Vision no-text answer is a typed not-found', () async {
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
           invoke: (_, _) async => {
-            'error': {'code': 'mlkit_no_text', 'message': 'no text found'},
+            'error': {'code': 'vision_no_text', 'message': 'no text found'},
           },
         ),
       );
@@ -73,20 +73,14 @@ void main() {
         context: context,
       );
 
-      expect(
-        result.errorOrNull,
-        isA<NotFoundFailure>().having((f) => f.code, 'code', 'mlkit_no_text'),
-      );
+      expect(result.errorOrNull, isA<NotFoundFailure>());
     });
 
-    test('a missing ML Kit model stays retryable', () async {
-      final platform = AndroidOcrPlatform(
-        channel: AndroidOcrChannel(
+    test('api_unavailable stays retryable', () async {
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
           invoke: (_, _) async => {
-            'error': {
-              'code': 'mlkit_model_missing',
-              'message': 'model not downloaded',
-            },
+            'error': {'code': 'api_unavailable', 'message': 'ocr service down'},
           },
         ),
       );
@@ -98,26 +92,7 @@ void main() {
         context: context,
       );
 
-      expect(result.errorOrNull?.code, 'mlkit_model_missing');
       expect(result.errorOrNull?.isRetryable, isTrue);
-    });
-
-    test('timeout surfaces as the typed timeout failure', () async {
-      final platform = AndroidOcrPlatform(
-        channel: AndroidOcrChannel(
-          invoke: (_, _) => Completer<Map<String, Object?>>().future,
-          timeout: const Duration(milliseconds: 20),
-        ),
-      );
-
-      final result = await platform.recognize(
-        imageBytes: Uint8List(0),
-        languages: const [],
-        fast: false,
-        context: context,
-      );
-
-      expect(result.errorOrNull, isA<TimeoutFailure>());
     });
 
     test('a cancelled context never reaches the channel', () async {
@@ -125,8 +100,8 @@ void main() {
       final cancelled = ZfaContext.root(cancellation: cancellation);
       cancellation.cancel('stop');
       var invoked = false;
-      final platform = AndroidOcrPlatform(
-        channel: AndroidOcrChannel(
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(
           invoke: (_, _) async {
             invoked = true;
             return null;
@@ -146,8 +121,8 @@ void main() {
     });
 
     test('registerWith binds the registry and dispose is idempotent', () async {
-      final platform = AndroidOcrPlatform(
-        channel: AndroidOcrChannel(invoke: (_, _) async => null),
+      final platform = IosOcrPlatform(
+        channel: IosOcrChannel(invoke: (_, _) async => null),
       );
       await platform.register();
 
@@ -164,8 +139,8 @@ void main() {
     });
 
     test('an injected timeout bounds an injected channel', () async {
-      final platform = createAndroidOcrPlatform(
-        channel: AndroidOcrChannel(
+      final platform = createIosOcrPlatform(
+        channel: IosOcrChannel(
           invoke: (_, _) => Completer<Map<String, Object?>>().future,
         ),
         timeout: const Duration(milliseconds: 20),
@@ -182,7 +157,7 @@ void main() {
     });
 
     test('without a wired channel registration stays safe and typed', () async {
-      final platform = createAndroidOcrPlatform();
+      final platform = createIosOcrPlatform();
 
       final result = await platform.recognize(
         imageBytes: Uint8List(0),

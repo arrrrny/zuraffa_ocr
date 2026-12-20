@@ -1,5 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_ocr_platform/zuraffa_ocr_platform.dart';
+import 'package:zuraffa_ocr_platform_interface/zuraffa_ocr_platform_interface.dart';
 
 /// The Android channel: the shared [PlatformOcrEnvelope] machinery configured
 /// with the ML Kit Text Recognition v2 taxonomy as a pure data set.

@@ -34,7 +34,7 @@ dependencies:
 | Package | Description |
 | --- | --- |
 | [`packages/zuraffa_ocr`](packages/zuraffa_ocr/) | App-facing package: the Zorphy v3 OCR domain, `OcrPort`, `OcrService.recognize` and `OcrModule` |
-| [`packages/zuraffa_ocr_platform`](packages/zuraffa_ocr_platform/) | The endorsed federated platform interface: `OcrPlatform` over `ZfaPlatformPort`, the resettable registry and the `ZfaContext`-honoring channel envelope |
+| [`packages/zuraffa_ocr_platform_interface`](packages/zuraffa_ocr_platform_interface/) | The endorsed federated platform interface: `OcrPlatform` over `ZfaPlatformPort`, the resettable registry and the `ZfaContext`-honoring channel envelope |
 | [`packages/zuraffa_ocr_android`](packages/zuraffa_ocr_android/) | Android implementation (ML Kit Text Recognition v2 taxonomy over the injected channel) |
 | [`packages/zuraffa_ocr_ios`](packages/zuraffa_ocr_ios/) | iOS implementation (Apple Vision taxonomy over the injected channel) |
 | [`packages/zuraffa_ocr_macos`](packages/zuraffa_ocr_macos/) | macOS implementation (Apple Vision taxonomy over the injected channel) |
