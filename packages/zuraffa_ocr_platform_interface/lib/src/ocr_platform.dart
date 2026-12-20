@@ -104,7 +104,16 @@ abstract class OcrPlatform implements ZfaPlatformPort {
   /// only `implements` the shape cannot produce the private token, so it is
   /// rejected instead of silently replacing the contract.
   static void verifyToken(OcrPlatform platform) {
-    if (!identical(platform._token, _interfaceToken)) {
+    Object? token;
+    try {
+      token = platform._token;
+    } on NoSuchMethodError {
+      // A foreign class may `implements OcrPlatform`: private members are not
+      // part of the interface across libraries, so the read is a dynamic
+      // no-such-method instead of the token.
+      token = null;
+    }
+    if (!identical(token, _interfaceToken)) {
       throw ArgumentError.value(
         platform,
         'platform',

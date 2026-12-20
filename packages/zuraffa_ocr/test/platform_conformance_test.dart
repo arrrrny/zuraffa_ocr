@@ -42,14 +42,17 @@ class _ConformancePlatform extends OcrPlatform {
 
 class _ConformanceSubject implements ZfaPlatformConformanceSubject {
   _ConformancePlatform? _platform;
+  OcrModule? _module;
 
   _ConformancePlatform get platform => _platform ??= _ConformancePlatform();
+
+  OcrModule get _appModule => _module ??= OcrModule(platform: platform);
 
   @override
   String get name => 'zuraffa_ocr';
 
   @override
-  ZfaModule get module => OcrModule(platform: platform);
+  ZfaModule get module => _appModule;
 
   @override
   ZfaContext liveContext() => ZfaContext.root();
@@ -62,13 +65,15 @@ class _ConformanceSubject implements ZfaPlatformConformanceSubject {
   }
 
   @override
-  Future<Result<Object?, AppFailure>> invoke(ZfaContext context) =>
-      platform.recognize(
-        imageBytes: Uint8List(0),
-        languages: const [],
-        fast: false,
-        context: context,
-      );
+  Future<Result<Object?, AppFailure>> invoke(ZfaContext context) async {
+    final started = await _appModule.start(liveContext());
+    final error = started.errorOrNull;
+    if (error != null) return Result.err(error);
+    return _appModule.service!.recognize(
+      OcrRequest(imageBytes: const [1, 2, 3], languages: const [], fast: false),
+      context: context,
+    );
+  }
 
   @override
   Map<Object, String> get platformErrors => <Object, String>{

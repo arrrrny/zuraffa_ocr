@@ -49,6 +49,13 @@ class _RecordingPort implements OcrPort {
   }
 }
 
+class _ThrowingDisposePort extends _RecordingPort {
+  @override
+  Future<void> dispose() async {
+    throw StateError('teardown failed');
+  }
+}
+
 class _RecordingComputePool implements ZfaComputePool {
   int runs = 0;
   ZfaContext? lastContext;
@@ -194,6 +201,28 @@ void main() {
 
       expect(result.isOk, isTrue);
       expect(port.disposed, 1);
+    });
+
+    test('dispose tears the port down on a done context', () async {
+      final cancellation = CancellationToken();
+      final cancelled = ZfaContext.root(cancellation: cancellation);
+      cancellation.cancel('stop');
+      final port = _RecordingPort();
+      final service = OcrService(port: port);
+
+      final result = await service.dispose(cancelled);
+
+      expect(port.disposed, 1, reason: 'teardown must not be skipped');
+      expect(result.errorOrNull, isA<CancelledFailure>());
+    });
+
+    test('a throwing dispose is normalized to a typed failure', () async {
+      final service = OcrService(port: _ThrowingDisposePort());
+
+      final result = await service.dispose(context);
+
+      expect(result.isErr, isTrue);
+      expect(result.errorOrNull?.message, contains('teardown failed'));
     });
   });
 

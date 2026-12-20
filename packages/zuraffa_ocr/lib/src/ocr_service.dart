@@ -56,13 +56,17 @@ class OcrService {
 
   /// Releases the port's resources under [context].
   ///
-  /// The trusted-boundary contract (ZFA006) applies even to teardown: the
-  /// caller's context is honored first, and the outcome is a typed `Result`
-  /// instead of a raw exception.
+  /// Teardown always runs: a done context must not leak whatever the port
+  /// holds, so the abort failure is reported only after [OcrPort.dispose]
+  /// completes. The outcome is a typed `Result` instead of a raw exception.
   Future<Result<void, AppFailure>> dispose(ZfaContext context) async {
+    try {
+      await port.dispose();
+    } on Object catch (error, stackTrace) {
+      return Result.err(AppFailure.from(error, stackTrace));
+    }
     final abort = context.abortFailure;
     if (abort != null) return Result.err(abort);
-    await port.dispose();
     return const Result.ok(null);
   }
 }

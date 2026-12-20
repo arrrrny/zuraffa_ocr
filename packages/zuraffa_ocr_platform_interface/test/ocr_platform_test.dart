@@ -31,6 +31,25 @@ class _RecordingPlatform extends OcrPlatform {
   }
 }
 
+class _ForeignPlatform implements OcrPlatform {
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<void> register() async {}
+
+  @override
+  Future<Result<OcrPlatformText, AppFailure>> recognize({
+    required Uint8List imageBytes,
+    required List<String> languages,
+    required bool fast,
+    required ZfaContext context,
+  }) async => Result.ok(OcrPlatformText(text: 'foreign', blocks: const []));
+
+  @override
+  Future<void> dispose() async {}
+}
+
 void main() {
   late ZfaContext context;
 
@@ -103,11 +122,25 @@ void main() {
   });
 
   group('OcrPlatform.verifyToken', () {
+    tearDown(resetOcrPlatformForTesting);
+
     test('accepts an implementation that extends the interface', () {
       expect(
         () => OcrPlatform.verifyToken(_RecordingPlatform()),
         returnsNormally,
       );
+    });
+
+    test('rejects a foreign class that only implements the shape', () {
+      final foreign = _ForeignPlatform();
+
+      expect(
+        () => OcrPlatform.verifyToken(foreign),
+        throwsArgumentError,
+        reason: 'the reject path must be the documented ArgumentError',
+      );
+      expect(() => registerOcrPlatform(foreign), throwsArgumentError);
+      expect(ocrPlatform, isNot(same(foreign)));
     });
   });
 }

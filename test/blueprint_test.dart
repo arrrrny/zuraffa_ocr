@@ -82,8 +82,9 @@ void main() {
           .map((file) => file.readAsStringSync())
           .join('\n');
       expect(
-        sources.contains('verifyToken') || sources.contains('ZfaPlatformPort'),
+        sources.contains('verifyToken') && sources.contains('_interfaceToken'),
         isTrue,
+        reason: 'the interface must carry its contract token and verify it',
       );
     });
 
