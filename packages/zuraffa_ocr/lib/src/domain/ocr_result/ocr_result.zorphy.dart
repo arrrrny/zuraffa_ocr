@@ -35,6 +35,9 @@ final class OcrResult implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 
   static const OcrResultLenses lenses = OcrResultLenses();
 
+  static const ZorphyValueDescriptor<OcrResult> descriptor =
+      _OcrResultDescriptor._();
+
   static const String textPointer = '/text';
 
   static const String blocksPointer = '/blocks';
@@ -458,4 +461,54 @@ abstract final class OcrResultFields {
 
   static OcrResult _setLanguage(OcrResult root, String? value) =>
       root.copyWith(language: value);
+}
+
+/// The reflection-free value descriptor for [OcrResult] (arrrrny/zorphy#1167).
+final class _OcrResultDescriptor implements ZorphyValueDescriptor<OcrResult> {
+  const _OcrResultDescriptor._();
+
+  String get typeName {
+    return 'OcrResult';
+  }
+
+  List<Field<OcrResult, Object?>> get fields {
+    return [
+      Field<OcrResult, Object?>(
+        'text',
+        (entity) => entity.text,
+        (entity, value) => entity.copyWith(text: value as String),
+      ),
+      Field<OcrResult, Object?>(
+        'blocks',
+        (entity) => entity.blocks,
+        (entity, value) => entity.copyWith(blocks: value as List<OcrTextBlock>),
+      ),
+      Field<OcrResult, Object?>(
+        'language',
+        (entity) => entity.language,
+        (entity, value) => entity.copyWith(language: value as String?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(OcrResult entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<OcrResult> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return OcrResult.fromWire(raw, mode: mode);
+  }
+
+  Field<OcrResult, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }
