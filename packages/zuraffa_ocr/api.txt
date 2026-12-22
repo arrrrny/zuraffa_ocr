@@ -1,5 +1,5 @@
 environment:
-  flutter: >=1.10.0
+  flutter: >=3.41.0
   sdk: ^3.13.0
 package:zuraffa_ocr/zuraffa_ocr.dart:
   $OcrRequest (class extends Object, abstract):
