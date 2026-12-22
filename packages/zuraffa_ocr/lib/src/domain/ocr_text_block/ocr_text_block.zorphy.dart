@@ -56,6 +56,9 @@ final class OcrTextBlock
 
   static const OcrTextBlockLenses lenses = OcrTextBlockLenses();
 
+  static const ZorphyValueDescriptor<OcrTextBlock> descriptor =
+      _OcrTextBlockDescriptor._();
+
   static const String textPointer = '/text';
 
   static const String confidencePointer = '/confidence';
@@ -636,4 +639,75 @@ abstract final class OcrTextBlockFields {
 
   static OcrTextBlock _setLanguage(OcrTextBlock root, String? value) =>
       root.copyWith(language: value);
+}
+
+/// The reflection-free value descriptor for [OcrTextBlock] (arrrrny/zorphy#1167).
+final class _OcrTextBlockDescriptor
+    implements ZorphyValueDescriptor<OcrTextBlock> {
+  const _OcrTextBlockDescriptor._();
+
+  String get typeName {
+    return 'OcrTextBlock';
+  }
+
+  List<Field<OcrTextBlock, Object?>> get fields {
+    return [
+      Field<OcrTextBlock, Object?>(
+        'text',
+        (entity) => entity.text,
+        (entity, value) => entity.copyWith(text: value as String),
+      ),
+      Field<OcrTextBlock, Object?>(
+        'confidence',
+        (entity) => entity.confidence,
+        (entity, value) => entity.copyWith(confidence: value as double),
+      ),
+      Field<OcrTextBlock, Object?>(
+        'left',
+        (entity) => entity.left,
+        (entity, value) => entity.copyWith(left: value as int),
+      ),
+      Field<OcrTextBlock, Object?>(
+        'top',
+        (entity) => entity.top,
+        (entity, value) => entity.copyWith(top: value as int),
+      ),
+      Field<OcrTextBlock, Object?>(
+        'width',
+        (entity) => entity.width,
+        (entity, value) => entity.copyWith(width: value as int),
+      ),
+      Field<OcrTextBlock, Object?>(
+        'height',
+        (entity) => entity.height,
+        (entity, value) => entity.copyWith(height: value as int),
+      ),
+      Field<OcrTextBlock, Object?>(
+        'language',
+        (entity) => entity.language,
+        (entity, value) => entity.copyWith(language: value as String?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(OcrTextBlock entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<OcrTextBlock> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return OcrTextBlock.fromWire(raw, mode: mode);
+  }
+
+  Field<OcrTextBlock, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }
