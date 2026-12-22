@@ -23,7 +23,7 @@ dart:core:
   bool (referenced)
 package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
   AppFailure (referenced)
-package:zuraffa_ocr_platform_interface/src/channel_ocr_platform.dart (^8.0.0-dev.59):
+package:zuraffa_ocr_platform_interface/src/channel_ocr_platform.dart (^8.0.0-dev.60):
   ChannelOcrPlatform (referenced)
-package:zuraffa_ocr_platform_interface/src/platform_ocr_envelope.dart (^8.0.0-dev.59):
+package:zuraffa_ocr_platform_interface/src/platform_ocr_envelope.dart (^8.0.0-dev.60):
   PlatformOcrEnvelope (referenced)
