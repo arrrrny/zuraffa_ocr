@@ -4,6 +4,13 @@ name: CI
 # SHA-pinned caller of the fleet's reusable federated-plugin workflow, plus the
 # package's own proof, TDD, coverage and API-golden steps. Least privilege: the
 # workflows only read the checkout.
+#
+# Every job sets Flutter up (it ships Dart too), never plain Dart: the
+# workspace members declare a `flutter:` SDK constraint (`zuraffa_ocr` needs it
+# for its `flutter.plugin.platforms` publish metadata), so `dart pub get` finds
+# the Flutter SDK only from FLUTTER_ROOT or a `flutter` executable on PATH. A
+# Dart-only runner answers `Because zuraffa_ocr_workspace requires the Flutter
+# SDK, version solving failed.` (issue #11).
 on:
   push:
     branches: [master]
@@ -25,7 +32,7 @@ env:
 jobs:
   federated:
     name: federated
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@5f934294b1b84426e102887a5ddad921f7cb7c99
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@38a59cf360fe0707c11de4d428e3c3a7c0cc2168
     with:
       test-concurrency: 2
 
@@ -37,14 +44,36 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          channel: stable
       - name: resolve
         run: dart pub get
       - name: proof check on the workspace and every member
         run: |
           dart run zuraffa_codegen:zfa proof check
+          # ZFA019 is the federated-workspace rule: it only means anything at
+          # the workspace root, which the line above audits. Inside a member
+          # the audit reads the member as the workspace root and demands the
+          # root's launch CI files in it (zuraffa_codegen#1350, fixed upstream
+          # but unreleased as of 8.0.0-dev.58). A member run failing on ZFA019
+          # alone is therefore tolerated; any other diagnostic still fails.
+          # Drop this filter once a zuraffa_codegen release carries the fix.
           for member in packages/*/; do
-            (cd "$member" && dart run zuraffa_codegen:zfa proof check)
+            (
+              cd "$member"
+              out="$(dart run zuraffa_codegen:zfa proof check 2>&1)" \
+                && { printf '%s\n' "$out"; exit 0; }
+              filtered="$(printf '%s\n' "$out" | awk '
+                /^\[ZFA019\]/ { skip = 1; next }
+                skip && /^  --> fix:/ { skip = 0; next }
+                { skip = 0; print }')"
+              if printf '%s\n' "$filtered" | grep -qE '^\[ZFA0[0-9]+\] ERROR'; then
+                printf '%s\n' "$filtered"
+                exit 1
+              fi
+              echo "ZFA019-only (workspace-scoped) tolerated in $member"
+            ) || exit 1
           done
 
   tdd:
@@ -56,7 +85,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          channel: stable
       - name: resolve
         run: dart pub get
       - name: verify test-first evidence per package
@@ -86,7 +117,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          channel: stable
       - name: resolve
         run: dart pub get
       - name: coverage floor
@@ -112,7 +145,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          channel: stable
       - name: resolve
         run: dart pub get
       - name: api summary check
