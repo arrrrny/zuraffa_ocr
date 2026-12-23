@@ -87,5 +87,16 @@ void main() {
       expect(decoded.valueOrNull?.blocks.single.left, 0);
       expect(decoded.valueOrNull?.blocks.single.width, 0);
     });
+
+    test('a block without confidence decodes as fully confident', () {
+      final decoded = OcrWire.decodeText({
+        'text': 'x',
+        'blocks': [
+          {'text': 'x'},
+        ],
+      });
+
+      expect(decoded.valueOrNull?.blocks.single.confidence, 1.0);
+    });
   });
 }

@@ -2,24 +2,25 @@
 <!--
   mutation-scope.xml — the mutation gate's sweep config for this monorepo.
 
-  The scope is the hand-written half of every federated package's `lib`: every
-  hand-written source is unit-tested and mutation-testable. Generated
-  `*.zorphy.dart` parts and export-only barrels are NOT in this scope: their
-  bodies are emitted by the zorphy builder, so a survivor there is a generator
-  defect, not a kernel defect; each part is covered instead by the contract
-  tests beside it.
+  The scope is the hand-written half of every member's `lib/`: each source is
+  pure-unit and mutation-testable. Generated `*.zorphy.dart` parts are NOT in
+  this scope: their bodies are emitted by the zorphy builder, so a survivor
+  there is a generator defect, not a kernel defect. Each part is covered
+  instead by the contract tests beside it (`test/ocr_service_test.dart`
+  exercises the wire codec).
 
-  This manifest is kept in lockstep with
-  `zmutation_gate --auto-scope --auto-workspace --list-scope`: when the curated
-  manifest lags discovery, the diff gate treats every newly discovered source
-  as a promotion and sweeps all of them on every PR (arrrrny/zuraffa_ocr#14).
-  A new hand-written source MUST be added here in the same PR that adds it, or
-  regenerated with `zmutation_gate init --workspace --no-workflow --force`.
+  The file list MUST match the gate's own `--auto-scope --auto-workspace`
+  discovery (`test/blueprint_test.dart` pins it): the PR workflow runs with
+  --auto-scope, and this manifest is the BASE the diff slice is compared
+  against, so an entry missing here is a "promotion" swept by every PR.
 
   Run from the repository root through the shared gate:
 
     scripts/mutation_gate.sh --shard 1/2
     scripts/mutation_gate.sh --report mutation-out/mutation-test.xunit.xml
+
+  A new hand-written source MUST be added here in the same PR that adds it
+  (`zmutation_gate sync --workspace` reconciles the list).
 -->
 <mutations version="1.2">
   <files>
@@ -45,17 +46,22 @@
     <file>packages/zuraffa_ocr_platform_interface/lib/src/ocr_wire.dart</file>
     <file>packages/zuraffa_ocr_platform_interface/lib/src/platform_ocr_envelope.dart</file>
   </files>
-  <commands>
-    <command group="test" expected-return="0" working-directory="." timeout="900">dart test -j 2</command>
-    <command group="test" expected-return="0" timeout="900" working-directory="packages/zuraffa_ocr">dart test -j 2</command>
-    <command group="test" expected-return="0" timeout="900" working-directory="packages/zuraffa_ocr_android">dart test -j 2</command>
-    <command group="test" expected-return="0" timeout="900" working-directory="packages/zuraffa_ocr_ios">dart test -j 2</command>
-    <command group="test" expected-return="0" timeout="900" working-directory="packages/zuraffa_ocr_macos">dart test -j 2</command>
-    <command group="test" expected-return="0" timeout="900" working-directory="packages/zuraffa_ocr_platform_interface">dart test -j 2</command>
-  </commands>
   <package root="packages/zuraffa_ocr" test-command="dart test -j 2"/>
   <package root="packages/zuraffa_ocr_android" test-command="dart test -j 2"/>
   <package root="packages/zuraffa_ocr_ios" test-command="dart test -j 2"/>
   <package root="packages/zuraffa_ocr_macos" test-command="dart test -j 2"/>
   <package root="packages/zuraffa_ocr_platform_interface" test-command="dart test -j 2"/>
+  <exclude>
+    <!-- Equivalent mutant: a positional function type's parameter NAMES bind
+         nothing (call sites pass positionally and implementations name their
+         own), so swapping `code`/`message` in the typedef changes no behavior.
+         Re-derive this proof if the typedef ever gains named parameters or
+         distinct parameter types. -->
+    <regex pattern="typedef OcrNativeErrorMapper = AppFailure\? Function\(\s*String code,\s*String message,\s*\);" dotAll="true"
+           reason="Swapping the two String parameter names of a positional function type is behaviorally equivalent: names in a typedef bind nothing and every call site passes positionally."
+           owner="arrrrny/zuraffa_ocr#14"/>
+  </exclude>
+  <commands>
+    <command group="test" expected-return="0" working-directory="." timeout="900">dart test -j 2</command>
+  </commands>
 </mutations>

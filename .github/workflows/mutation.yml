@@ -14,10 +14,12 @@ concurrency:
 jobs:
   mutation:
     name: mutation
-    # v0.18.1: provisions Flutter (auto-detected from the workspace manifests)
-    # and keeps token permissions read-only. Later releases declare
-    # `statuses: write` for their certification job, which fails at startup
-    # under this caller's `permissions: contents: read` (issue #14).
+    # v0.18.1: the reusable workflow provisions Flutter for a Flutter caller
+    # (auto-detected from the workspace manifests). Older pins set up Dart
+    # only, so `dart pub get` died with "requires the Flutter SDK". Later
+    # releases declare `statuses: write` for their opt-in certification job;
+    # this caller never certifies, so it stays on the newest release that
+    # keeps the token read-only.
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@90863b7d8fb962729faae57f4c1f19991393a35e
     with:
       mode: diff
