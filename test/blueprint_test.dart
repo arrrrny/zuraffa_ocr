@@ -182,9 +182,9 @@ void main() {
       // root <command> only: it carries no <exclude>, so the equivalent-mutant
       // proof above never reaches the sweep and its mutants grade as
       // survivors. Reading the test-pinned manifest keeps the proof.
-      final workflow =
-          loadYaml(File('.github/workflows/mutation.yml').readAsStringSync())
-              as YamlMap;
+      final workflow = loadYaml(
+        File('.github/workflows/mutation.yml').readAsStringSync(),
+      ) as YamlMap;
       final job = (workflow['jobs'] as YamlMap)['mutation'] as YamlMap;
       final inputs = job['with'] as YamlMap;
       expect(
