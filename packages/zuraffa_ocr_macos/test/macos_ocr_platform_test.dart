@@ -216,5 +216,12 @@ void main() {
 
       expect(result.errorOrNull?.code, 'channel_not_wired');
     });
+
+    test('the unwired channel carries the 30 second default timeout', () {
+      expect(
+        createMacosOcrPlatform().envelope.timeout,
+        const Duration(seconds: 30),
+      );
+    });
   });
 }

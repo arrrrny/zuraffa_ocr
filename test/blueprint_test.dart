@@ -2,6 +2,7 @@
 // layout, the lockstep family version, the endorsements, the kernel-only
 // interface and the hardened launch CI, so a rename or a dropped platform
 // cannot regress silently between releases.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -35,6 +36,26 @@ Map<String, String> _endorsements(YamlMap app) {
   };
 }
 
+/// The files the shared mutation gate itself resolves for [args], asked of the
+/// real CLI so this test pins the gate's answer and not a copy of its rules.
+List<String> _gateScope(List<String> args) {
+  final result = Process.runSync('dart', [
+    'run',
+    'zuraffa_mutation_gate:zmutation_gate',
+    '--root',
+    '.',
+    ...args,
+    '--list-scope',
+    '--json',
+  ]);
+  expect(result.exitCode, 0, reason: '${result.stderr}');
+  final output = result.stdout as String;
+  final start = output.indexOf('{');
+  expect(start, isNonNegative, reason: 'no JSON document in: $output');
+  final doc = jsonDecode(output.substring(start)) as Map<String, dynamic>;
+  return (doc['files'] as List).cast<String>();
+}
+
 void main() {
   final members = _members();
 
@@ -59,7 +80,7 @@ void main() {
       });
     });
 
-    test('no member commits dependency_overrides', () {
+    test('no manifest commits dependency_overrides', () {
       for (final entry in members.entries) {
         final overrides = entry.value['dependency_overrides'];
         expect(
@@ -68,6 +89,14 @@ void main() {
           reason: '${entry.key} pins a workspace member to one machine',
         );
       }
+      // The root block carried the ZFA019-rejected `xml` pin that was removed;
+      // a member-only loop would not notice it coming back.
+      final root = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+      expect(
+        root['dependency_overrides'],
+        anyOf(isNull, isEmpty),
+        reason: 'the workspace root pins every member to one machine',
+      );
     });
 
     test('the platform interface is kernel-only and carries a token', () {
@@ -129,6 +158,58 @@ void main() {
           reason: '${entry.key} must resolve through the workspace',
         );
       }
+    });
+  });
+
+  group('the mutation gate', () {
+    test('mutation-scope.xml names exactly the hand-written sources', () {
+      // The reusable PR workflow runs --auto-scope: the manifest is not the
+      // sweep's universe there, but it IS the base the diff slice is compared
+      // against. A manifest listing fewer files than discovery turns every
+      // one of the missing entries into a "promotion", so every PR sweeps
+      // them even when it touched no Dart source.
+      expect(
+        _gateScope(['--config', 'mutation-scope.xml']),
+        _gateScope(['--auto-scope', '--auto-workspace']),
+        reason: 'mutation-scope.xml drifted from --auto-scope discovery',
+      );
+      // Each call spawns `dart run` and pays a cold CLI compile on a fresh CI
+      // checkout; the default 30 s budget is a flake on a loaded runner.
+    }, timeout: Timeout.factor(3));
+
+    test('the PR workflow reads the manifest, not the auto scope', () {
+      // The auto scope is synthesized from files + <package> routing + the
+      // root <command> only: it carries no <exclude>, so the equivalent-mutant
+      // proof above never reaches the sweep and its mutants grade as
+      // survivors. Reading the test-pinned manifest keeps the proof.
+      final workflow = loadYaml(
+        File('.github/workflows/mutation.yml').readAsStringSync(),
+      ) as YamlMap;
+      final job = (workflow['jobs'] as YamlMap)['mutation'] as YamlMap;
+      final inputs = job['with'] as YamlMap;
+      expect(
+        inputs['auto-scope'],
+        isFalse,
+        reason: 'the auto scope drops the manifest <exclude> proofs',
+      );
+      expect(inputs['scope'], 'mutation-scope.xml');
+    });
+
+    test('the mutation engine the reusable workflow runs is declared', () {
+      final root = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+      final dev = root['dev_dependencies'] as YamlMap;
+      expect(
+        dev.keys,
+        contains('zuraffa_mutation_test'),
+        reason:
+            'the pinned reusable workflow runs '
+            '`dart run zuraffa_mutation_test`',
+      );
+      expect(
+        dev.keys,
+        isNot(contains('mutation_test')),
+        reason: 'the gate runs the Zuraffa engine, not the upstream fork',
+      );
     });
   });
 }
