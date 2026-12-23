@@ -14,7 +14,11 @@ concurrency:
 jobs:
   mutation:
     name: mutation
-    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@7ee8a21633d8bd3e3d60712544f66ba1a48d5f5c
+    # v0.18.1: provisions Flutter (auto-detected from the workspace manifests)
+    # and keeps token permissions read-only. Later releases declare
+    # `statuses: write` for their certification job, which fails at startup
+    # under this caller's `permissions: contents: read` (issue #14).
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@90863b7d8fb962729faae57f4c1f19991393a35e
     with:
       mode: diff
       auto-scope: true

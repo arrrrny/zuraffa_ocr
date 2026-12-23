@@ -7,6 +7,14 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
+List<String> _scopeManifestFiles(String path) => RegExp(
+      r'<file>([^<]+)</file>',
+    )
+        .allMatches(File(path).readAsStringSync())
+        .map((match) => match.group(1)!)
+        .toList()
+      ..sort();
+
 const String appName = 'zuraffa_ocr';
 const String interfaceName = 'zuraffa_ocr_platform_interface';
 const List<String> platformNames = ['android', 'ios', 'macos'];
@@ -114,6 +122,40 @@ void main() {
       );
       expect(mutation, contains('mode: diff'));
       expect(File('scripts/local_ci.sh').existsSync(), isTrue);
+    });
+
+    test('the workspace declares the mutation engine the gate executes', () {
+      final root = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+      final dev = root['dev_dependencies'] as YamlMap;
+      expect(
+        dev.keys,
+        contains('zuraffa_mutation_test'),
+        reason: 'the reusable workflow runs `dart run zuraffa_mutation_test`',
+      );
+      expect(
+        dev.keys,
+        isNot(contains('mutation_test')),
+        reason: 'the maintained fork replaces the abandoned mutation_test',
+      );
+    });
+
+    test('the curated scope manifest matches --auto-scope discovery', () async {
+      final result = await Process.run('dart', <String>[
+        'run',
+        'zuraffa_mutation_gate:zmutation_gate',
+        '--auto-scope',
+        '--auto-workspace',
+        '--list-scope',
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      final discovered = (result.stdout as String)
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.endsWith('.dart'))
+          .toList()
+        ..sort();
+      expect(discovered, isNotEmpty);
+      expect(_scopeManifestFiles('mutation-scope.xml'), discovered);
     });
 
     test('the workspace resolves every member by path', () {
