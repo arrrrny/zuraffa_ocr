@@ -1,7 +1,9 @@
 name: mutation
 
 # The mutation gate for the hand-written kernel: diff mode on every PR,
-# auto-scoped to the changed sources across the federated workspace.
+# scoped by the committed manifest (mutation-scope.xml) so its <exclude>
+# proofs reach the sweep. The manifest is pinned to the gate's own
+# --auto-scope discovery by test/blueprint_test.dart.
 on: [pull_request]
 
 permissions:
@@ -23,5 +25,11 @@ jobs:
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@90863b7d8fb962729faae57f4c1f19991393a35e
     with:
       mode: diff
-      auto-scope: true
+      # The auto scope is synthesized from files + <package> routing + the
+      # root <command> only: it carries no <exclude>, so the equivalent-mutant
+      # proofs the manifest declares would never reach the sweep and their
+      # mutants would grade as survivors. The manifest is test-pinned to the
+      # same discovery, so read it instead.
+      auto-scope: false
+      scope: mutation-scope.xml
       auto-workspace: true

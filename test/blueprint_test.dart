@@ -80,7 +80,7 @@ void main() {
       });
     });
 
-    test('no member commits dependency_overrides', () {
+    test('no manifest commits dependency_overrides', () {
       for (final entry in members.entries) {
         final overrides = entry.value['dependency_overrides'];
         expect(
@@ -89,6 +89,14 @@ void main() {
           reason: '${entry.key} pins a workspace member to one machine',
         );
       }
+      // The root block carried the ZFA019-rejected `xml` pin that was removed;
+      // a member-only loop would not notice it coming back.
+      final root = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+      expect(
+        root['dependency_overrides'],
+        anyOf(isNull, isEmpty),
+        reason: 'the workspace root pins every member to one machine',
+      );
     });
 
     test('the platform interface is kernel-only and carries a token', () {
@@ -165,6 +173,26 @@ void main() {
         _gateScope(['--auto-scope', '--auto-workspace']),
         reason: 'mutation-scope.xml drifted from --auto-scope discovery',
       );
+      // Each call spawns `dart run` and pays a cold CLI compile on a fresh CI
+      // checkout; the default 30 s budget is a flake on a loaded runner.
+    }, timeout: Timeout.factor(3));
+
+    test('the PR workflow reads the manifest, not the auto scope', () {
+      // The auto scope is synthesized from files + <package> routing + the
+      // root <command> only: it carries no <exclude>, so the equivalent-mutant
+      // proof above never reaches the sweep and its mutants grade as
+      // survivors. Reading the test-pinned manifest keeps the proof.
+      final workflow =
+          loadYaml(File('.github/workflows/mutation.yml').readAsStringSync())
+              as YamlMap;
+      final job = (workflow['jobs'] as YamlMap)['mutation'] as YamlMap;
+      final inputs = job['with'] as YamlMap;
+      expect(
+        inputs['auto-scope'],
+        isFalse,
+        reason: 'the auto scope drops the manifest <exclude> proofs',
+      );
+      expect(inputs['scope'], 'mutation-scope.xml');
     });
 
     test('the mutation engine the reusable workflow runs is declared', () {
