@@ -91,6 +91,17 @@ void main() {
       final result = await envelope.call('batch', const {}, context: context);
 
       expect(result.errorOrNull?.code, 'malformed_response');
+      expect(
+        result.errorOrNull?.message,
+        contains('non-map payload'),
+        reason: 'the diagnostic names the shape it rejected',
+      );
+    });
+
+    test('the default channel timeout is 30 seconds', () {
+      final envelope = PlatformOcrEnvelope(invoke: (_, _) async => null);
+
+      expect(envelope.timeout, const Duration(seconds: 30));
     });
 
     test(
