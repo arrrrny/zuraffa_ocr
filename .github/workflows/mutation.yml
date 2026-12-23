@@ -14,11 +14,13 @@ concurrency:
 jobs:
   mutation:
     name: mutation
-    # v0.18.5: the reusable workflow provisions Flutter for a Flutter caller
-    # (auto-detected from the workspace manifests), matching the workspace's
-    # `zuraffa_mutation_gate: ^0.18.5` dependency. Older pins set up Dart only,
-    # so `dart pub get` failed with "requires the Flutter SDK".
-    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@27a9bb8568c25cb387f8d0729102494e5b9f9f06
+    # v0.18.1: the reusable workflow provisions Flutter for a Flutter caller
+    # (auto-detected from the workspace manifests). Older pins set up Dart
+    # only, so `dart pub get` died with "requires the Flutter SDK". Later
+    # releases declare `statuses: write` for their opt-in certification job;
+    # this caller never certifies, so it stays on the newest release that
+    # keeps the token read-only.
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@90863b7d8fb962729faae57f4c1f19991393a35e
     with:
       mode: diff
       auto-scope: true
