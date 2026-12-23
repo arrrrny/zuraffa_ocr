@@ -1,7 +1,7 @@
 name: zuraffa_ocr_workspace
 description: The zuraffa_ocr federated plugin workspace.
 publish_to: none
-version: 8.0.0-dev.60
+version: 8.0.0-dev.61
 
 environment:
   sdk: ^3.13.0
@@ -16,10 +16,10 @@ workspace:
 
 dev_dependencies:
   api_summary: ^1.3.1
-  mutation_test: ^1.8.1
+  zuraffa_mutation_test: ^2.0.4
   test: ^1.25.0
   yaml: ^3.1.4
-  zuraffa_ci: ^1.5.4
+  zuraffa_ci: ^1.5.5
   zuraffa_codegen: ^8.0.0-dev.51
-  zuraffa_mutation_gate: ^0.18.5
+  zuraffa_mutation_gate: ^0.18.6
 
