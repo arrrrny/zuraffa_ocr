@@ -3,7 +3,7 @@ name: zuraffa_ocr_macos
 description: >-
   macOS implementation of the federated OCR platform interface: Apple Vision
   text recognition behind a typed channel, honoring ZfaContext.
-version: 8.0.0-dev.63
+version: 8.0.0-dev.66
 homepage: https://zuraffa.com
 
 environment:
@@ -12,8 +12,8 @@ resolution: workspace
 
 dependencies:
   zuraffa_core: ^8.0.0-dev.63
-  zuraffa_ocr: ^8.0.0-dev.63
-  zuraffa_ocr_platform_interface: ^8.0.0-dev.63
+  zuraffa_ocr: ^8.0.0-dev.66
+  zuraffa_ocr_platform_interface: ^8.0.0-dev.66
 
 dev_dependencies:
   api_summary: ^1.3.1
