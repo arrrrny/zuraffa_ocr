@@ -14,7 +14,7 @@ resolution: workspace
 dependencies:
   image: ^4.13.1
   zorphy_annotation: ^3.11.3
-  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_core: ^8.0.0-dev.63
   zuraffa_ocr_platform_interface: ^8.0.0-dev.63
 
 dev_dependencies:

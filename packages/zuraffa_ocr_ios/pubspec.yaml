@@ -11,7 +11,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_core: ^8.0.0-dev.63
   zuraffa_ocr: ^8.0.0-dev.63
   zuraffa_ocr_platform_interface: ^8.0.0-dev.63
 
