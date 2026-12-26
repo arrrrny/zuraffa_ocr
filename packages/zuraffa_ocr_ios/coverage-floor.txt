@@ -1,3 +1,5 @@
-# Calibrated on the Linux CI runner (ubuntu-latest measurement,
-# 2026-12-19). One number: the calibrated floor for every host.
-92
+# zuraffa_ocr_ios — line-coverage floor (ratchet-only: CI fails if coverage drops below this)
+# calibrated on ubuntu-latest (Linux) at 62e092af2a2dc8edaa6b5efbc83df2e9a38f58b1
+# measured: 26/28 executable lines in lib/ (generated *.g.dart/*.zorphy.dart and ^$ declarations excluded by policy)
+# host: linux (ubuntu-latest) · Flutter 3.50.1 · Dart SDK
+92.85
