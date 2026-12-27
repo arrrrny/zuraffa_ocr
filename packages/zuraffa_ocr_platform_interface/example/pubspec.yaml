@@ -1,0 +1,14 @@
+name: zuraffa_ocr_platform_interface_example
+description: Runnable offline example for zuraffa_ocr_platform_interface.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_ocr_platform_interface:
+    path: ../
+
+dev_dependencies:
+  lints: ^6.1.0
