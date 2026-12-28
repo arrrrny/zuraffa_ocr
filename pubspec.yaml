@@ -13,6 +13,10 @@ workspace:
   - packages/zuraffa_ocr_android
   - packages/zuraffa_ocr_ios
   - packages/zuraffa_ocr_macos
+  - packages/zuraffa_ocr/example
+  - packages/zuraffa_ocr_android/example
+  - packages/zuraffa_ocr_ios/example
+  - packages/zuraffa_ocr_macos/example
 
 dev_dependencies:
   api_summary: ^1.3.1

@@ -24,6 +24,7 @@
 -->
 <mutations version="1.2">
   <files>
+    <file>packages/zuraffa_ocr/example/lib/main.dart</file>
     <file>packages/zuraffa_ocr/lib/src/domain/ocr_request/ocr_request.dart</file>
     <file>packages/zuraffa_ocr/lib/src/domain/ocr_result/ocr_result.dart</file>
     <file>packages/zuraffa_ocr/lib/src/domain/ocr_text_block/ocr_text_block.dart</file>
