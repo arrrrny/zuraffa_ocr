@@ -1,0 +1,22 @@
+name: zuraffa_ocr_macos_example
+description: Runnable offline example for zuraffa_ocr_macos.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_ocr_macos:
+    path: ../
+  zuraffa_ocr_platform_interface:
+    path: ../../zuraffa_ocr_platform_interface
+
+dev_dependencies:
+  lints: ^6.1.0
+
+dependency_overrides:
+  zuraffa_ocr:
+    path: ../../zuraffa_ocr
+  zuraffa_ocr_platform_interface:
+    path: ../../zuraffa_ocr_platform_interface
