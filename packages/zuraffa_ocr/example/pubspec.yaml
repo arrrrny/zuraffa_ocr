@@ -26,16 +26,3 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   lints: ^6.1.0
-
-dependency_overrides:
-  zuraffa_ocr:
-    path: ../
-  zuraffa_ocr_android:
-    path: ../../zuraffa_ocr_android
-  zuraffa_ocr_ios:
-    path: ../../zuraffa_ocr_ios
-  zuraffa_ocr_macos:
-    path: ../../zuraffa_ocr_macos
-  zuraffa_ocr_platform_interface:
-    path: ../../zuraffa_ocr_platform_interface
-
