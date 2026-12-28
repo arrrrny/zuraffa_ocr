@@ -1,6 +1,8 @@
 name: zuraffa_ocr_macos_example
 description: Runnable offline example for zuraffa_ocr_macos.
 publish_to: none
+version: 8.0.0-dev.70
+resolution: workspace
 
 environment:
   sdk: ^3.13.0
@@ -14,3 +16,4 @@ dependencies:
 
 dev_dependencies:
   lints: ^6.1.0
+  test: ^1.25.0
