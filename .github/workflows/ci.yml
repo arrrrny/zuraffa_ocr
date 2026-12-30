@@ -19,13 +19,14 @@ on:
   push:
     branches: [master]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -35,12 +36,14 @@ env:
 
 jobs:
   federated:
+    if: github.event.action != 'closed'
     name: federated
     uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@38a59cf360fe0707c11de4d428e3c3a7c0cc2168
     with:
       test-concurrency: 2
 
   proof:
+    if: github.event.action != 'closed'
     name: proof (root and every member)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -82,6 +85,7 @@ jobs:
           done
 
   tdd:
+    if: github.event.action != 'closed'
     name: tdd (test-first evidence)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -106,6 +110,7 @@ jobs:
           done
 
   coverage:
+    if: github.event.action != 'closed'
     name: coverage (${{ matrix.package }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -134,6 +139,7 @@ jobs:
           --floor-file coverage-floor.txt --test-concurrency 2
 
   api:
+    if: github.event.action != 'closed'
     name: api (${{ matrix.package }})
     runs-on: ubuntu-latest
     timeout-minutes: 20

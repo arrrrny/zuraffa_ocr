@@ -141,7 +141,7 @@ void main() {
           'reusable-mutation.yml@',
         ),
       );
-      expect(mutation, contains('mode: diff'));
+      expect(mutation, contains('mode: sharded'));
       expect(File('scripts/local_ci.sh').existsSync(), isTrue);
     });
 
