@@ -1,30 +1,34 @@
 name: mutation
+## WORKAROUND(proof-gate-sharded): https://github.com/arrrrny/zuraffa_codegen/issues/2231 — .workarounds/proof-gate-sharded/workaround.md
+# The former per-PR mode: diff caller is replaced by this daily full-scope
+# sharded sweep; the gate's literal check is taught sharded in #2231.
 
-# The mutation gate for the hand-written kernel: diff mode on every PR,
-# scoped by the committed manifest (mutation-scope.xml) so its <exclude>
-# proofs reach the sweep. The manifest is pinned to the gate's own
-# --auto-scope discovery by test/blueprint_test.dart.
-on: [pull_request]
+# The mutation gate for the hand-written kernel: one daily full-scope sharded
+# sweep with its reports, off the pull-request path. The committed manifest
+# (mutation-scope.xml) is the scope so its <exclude> proofs reach the sweep;
+# the manifest is pinned to the gate's own --auto-scope discovery by
+# test/blueprint_test.dart.
+on:
+  schedule:
+    - cron: '29 4 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: mutation-${{ github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
   mutation:
     name: mutation
     # v0.18.1: the reusable workflow provisions Flutter for a Flutter caller
-    # (auto-detected from the workspace manifests). Older pins set up Dart
-    # only, so `dart pub get` died with "requires the Flutter SDK". Later
-    # releases declare `statuses: write` for their opt-in certification job;
-    # this caller never certifies, so it stays on the newest release that
-    # keeps the token read-only.
+    # (auto-detected from the workspace manifests).
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@90863b7d8fb962729faae57f4c1f19991393a35e
     with:
-      mode: diff
+      mode: sharded
+      shards: 4
       # The auto scope is synthesized from files + <package> routing + the
       # root <command> only: it carries no <exclude>, so the equivalent-mutant
       # proofs the manifest declares would never reach the sweep and their
@@ -33,3 +37,5 @@ jobs:
       auto-scope: false
       scope: mutation-scope.xml
       auto-workspace: true
+      min-kill-rate: 100
+      aggregate-shards: true
