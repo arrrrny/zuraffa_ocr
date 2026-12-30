@@ -8,7 +8,7 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_core: ^8.0.0-dev.72
   zuraffa_ocr_macos:
     path: ../
   zuraffa_ocr_platform_interface:

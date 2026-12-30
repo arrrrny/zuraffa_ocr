@@ -326,7 +326,7 @@ abstract interface class OcrTextBlockCopyWith {
     int? top,
     int? width,
     int? height,
-    String? language,
+    Object? language = _sentinel,
   });
 }
 

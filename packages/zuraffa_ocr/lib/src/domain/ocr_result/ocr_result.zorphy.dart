@@ -235,7 +235,11 @@ final class OcrResult implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 }
 
 abstract interface class OcrResultCopyWith {
-  OcrResult call({String? text, List<OcrTextBlock>? blocks, String? language});
+  OcrResult call({
+    String? text,
+    List<OcrTextBlock>? blocks,
+    Object? language = _sentinel,
+  });
 }
 
 final class _OcrResultCopyWith implements OcrResultCopyWith {

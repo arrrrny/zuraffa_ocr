@@ -12,7 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   image: ^4.13.1
-  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_core: ^8.0.0-dev.72
   zuraffa_ocr:
     path: ../
   zuraffa_ocr_android:

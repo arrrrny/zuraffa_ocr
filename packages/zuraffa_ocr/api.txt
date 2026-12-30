@@ -94,7 +94,7 @@ package:zuraffa_ocr/zuraffa_ocr.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   OcrResultCopyWith (class extends Object, abstract, interface):
-    call (method: OcrResult Function({List<OcrTextBlock>? blocks, String? language, String? text}))
+    call (method: OcrResult Function({List<OcrTextBlock>? blocks, Object? language, String? text}))
   OcrResultFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<OcrResult, Object?>>)
     blocks (static const getter: ZorphyField<OcrResult, List<OcrTextBlock>>)
@@ -145,7 +145,7 @@ package:zuraffa_ocr/zuraffa_ocr.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   OcrTextBlockCopyWith (class extends Object, abstract, interface):
-    call (method: OcrTextBlock Function({double? confidence, int? height, String? language, int? left, String? text, int? top, int? width}))
+    call (method: OcrTextBlock Function({double? confidence, int? height, Object? language, int? left, String? text, int? top, int? width}))
   OcrTextBlockFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<OcrTextBlock, Object?>>)
     confidence (static const getter: ZorphyField<OcrTextBlock, double>)
@@ -191,31 +191,31 @@ dart:core:
   bool (referenced)
   double (referenced)
   int (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.4):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.8):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.4):
+package:zorphy_annotation/src/boundary.dart (^3.11.8):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.4):
+package:zorphy_annotation/src/lens.dart (^3.11.8):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.8):
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.8):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.8):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.72):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.72):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.72):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.72):
   Result (referenced)
-package:zuraffa_core/src/runtime/service/zfa_compute_pool.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/service/zfa_compute_pool.dart (^8.0.0-dev.72):
   ZfaComputePool (referenced)
 package:zuraffa_ocr_platform_interface/src/ocr_platform.dart (^8.0.0-dev.72):
   OcrPlatform (referenced)
