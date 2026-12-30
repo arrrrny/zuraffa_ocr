@@ -1,7 +1,7 @@
 name: zuraffa_ocr_example
 description: Runnable offline example for the zuraffa_ocr federated plugin.
 publish_to: none
-version: 8.0.0-dev.70
+version: 8.0.0-dev.72
 resolution: workspace
 
 environment:
