@@ -1,6 +1,15 @@
 include: package:lints/recommended.yaml
 
 analyzer:
+  # `document_ignores` is deliberately absent: the resolved analyzer
+  # (14.8.0, Dart 3.14 / Flutter 3.50.1 — the CI-pinned toolchain) has no
+  # such option. Adding `document_ignores: true` yields
+  #   warning • The option 'document_ignores' isn't supported by 'analyzer'
+  #   • packages/zuraffa_ocr/analysis_options.yaml:4:3 • unsupported_option
+  # and `flutter analyze --fatal-infos` exits 1 (measured 2026-12-27,
+  # issue #23). Enable the key when the analyzer ships it. There are
+  # currently 0 non-generated `// ignore:` directives in the repo, so
+  # nothing needs rationale annotations either.
   language:
     strict-casts: true
     strict-inference: true
