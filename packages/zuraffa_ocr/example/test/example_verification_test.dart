@@ -212,109 +212,108 @@ void main() {
     );
   });
 
-  test('REQ-02: OcrService, ports, UnwiredOcrPort & OcrModule lifecycle', () async {
-    final context = ZfaContext.root();
-    final request = OcrRequest(
-      imageBytes: _samplePng(),
-      languages: const ['en-US'],
-      fast: false,
-    );
+  test(
+    'REQ-02: OcrService, ports, UnwiredOcrPort & OcrModule lifecycle',
+    () async {
+      final context = ZfaContext.root();
+      final request = OcrRequest(
+        imageBytes: _samplePng(),
+        languages: const ['en-US'],
+        fast: false,
+      );
 
-    // 1. UnwiredOcrPort returns typed port_not_wired failures.
-    final unwiredService = OcrService(port: const UnwiredOcrPort());
-    final unwiredSupported = await unwiredService.supported(context);
-    final unwiredRecognize = await unwiredService.recognize(
-      request,
-      context: context,
-    );
-    expect(unwiredSupported.errorOrNull?.code, 'port_not_wired');
-    expect(unwiredRecognize.errorOrNull?.code, 'port_not_wired');
-    expect((await unwiredService.dispose(context)).isOk, isTrue);
+      // 1. UnwiredOcrPort returns typed port_not_wired failures.
+      final unwiredService = OcrService(port: const UnwiredOcrPort());
+      final unwiredSupported = await unwiredService.supported(context);
+      final unwiredRecognize = await unwiredService.recognize(
+        request,
+        context: context,
+      );
+      expect(unwiredSupported.errorOrNull?.code, 'port_not_wired');
+      expect(unwiredRecognize.errorOrNull?.code, 'port_not_wired');
+      expect((await unwiredService.dispose(context)).isOk, isTrue);
 
-    // 2. Custom in-memory OcrPort + cancelled ZfaContext short-circuit.
-    final memoryPort = _InMemoryOcrPort();
-    final memoryService = OcrService(port: memoryPort);
-    expect((await memoryService.supported(context)).valueOrNull, isTrue);
-    final memoryResult = await memoryService.recognize(
-      request,
-      context: context,
-    );
-    expect(memoryResult.valueOrNull?.text, 'hello memory');
-    expect(memoryPort.calls, ['isSupported', 'recognize']);
+      // 2. Custom in-memory OcrPort + cancelled ZfaContext short-circuit.
+      final memoryPort = _InMemoryOcrPort();
+      final memoryService = OcrService(port: memoryPort);
+      expect((await memoryService.supported(context)).valueOrNull, isTrue);
+      final memoryResult = await memoryService.recognize(
+        request,
+        context: context,
+      );
+      expect(memoryResult.valueOrNull?.text, 'hello memory');
+      expect(memoryPort.calls, ['isSupported', 'recognize']);
 
-    final cancellation = CancellationToken();
-    cancellation.cancel('user aborted');
-    final cancelledContext = ZfaContext.root(cancellation: cancellation);
-    final callsBefore = memoryPort.calls.length;
-    final aborted = await memoryService.recognize(
-      request,
-      context: cancelledContext,
-    );
-    expect(aborted.errorOrNull, isA<CancelledFailure>());
-    expect(memoryPort.calls.length, callsBefore);
-    expect((await memoryService.dispose(context)).isOk, isTrue);
-    expect(memoryPort.disposeCount, 1);
+      final cancellation = CancellationToken();
+      cancellation.cancel('user aborted');
+      final cancelledContext = ZfaContext.root(cancellation: cancellation);
+      final callsBefore = memoryPort.calls.length;
+      final aborted = await memoryService.recognize(
+        request,
+        context: cancelledContext,
+      );
+      expect(aborted.errorOrNull, isA<CancelledFailure>());
+      expect(memoryPort.calls.length, callsBefore);
+      expect((await memoryService.dispose(context)).isOk, isTrue);
+      expect(memoryPort.disposeCount, 1);
 
-    // WORKAROUND(federated-plugin-metadata): https://github.com/arrrrny/zuraffa_ocr/issues/30 — .workarounds/federated-plugin-metadata/workaround.md
-    // Flutter prints missing default_package warnings because sibling adapters
-    // omit flutter.plugin.platforms metadata; wire platforms explicitly via
-    // registerOcrPlatform(...) / OcrModule(platform: ...) for offline runs.
-    // 3. PlatformOcrPort unavailability check + OcrModule over fake platform.
-    final unavailablePort = PlatformOcrPort(
-      platform: _FakeOcrPlatform(available: false),
-    );
-    expect(
-      (await unavailablePort.isSupported(context)).errorOrNull?.code,
-      ocrPlatformMissingCode,
-    );
+      // 3. PlatformOcrPort unavailability check + OcrModule over fake platform.
+      final unavailablePort = PlatformOcrPort(
+        platform: _FakeOcrPlatform(available: false),
+      );
+      expect(
+        (await unavailablePort.isSupported(context)).errorOrNull?.code,
+        ocrPlatformMissingCode,
+      );
 
-    final fakePlatform = _FakeOcrPlatform();
-    registerOcrPlatform(fakePlatform);
-    final module = OcrModule();
-    expect(module.service, isNull);
-    expect((await module.start(context)).isOk, isTrue);
-    expect(module.service, isNotNull);
+      final fakePlatform = _FakeOcrPlatform();
+      registerOcrPlatform(fakePlatform);
+      final module = OcrModule();
+      expect(module.service, isNull);
+      expect((await module.start(context)).isOk, isTrue);
+      expect(module.service, isNotNull);
 
-    final moduleRes = await module.service!.recognize(
-      request,
-      context: context,
-    );
-    final ocr = moduleRes.valueOrNull!;
-    expect(ocr.text, 'platform line 1\nplatform line 2');
-    expect(ocr.language, 'en-US');
-    expect(ocr.blocks, hasLength(2));
-    expect(ocr.blocks.first.left, 10);
-    expect(ocr.blocks.first.confidence, 0.94);
-    expect(identical(fakePlatform.lastContext, context), isTrue);
+      final moduleRes = await module.service!.recognize(
+        request,
+        context: context,
+      );
+      final ocr = moduleRes.valueOrNull!;
+      expect(ocr.text, 'platform line 1\nplatform line 2');
+      expect(ocr.language, 'en-US');
+      expect(ocr.blocks, hasLength(2));
+      expect(ocr.blocks.first.left, 10);
+      expect(ocr.blocks.first.confidence, 0.94);
+      expect(identical(fakePlatform.lastContext, context), isTrue);
 
-    // Idempotent stop releases platform & resets registry slot.
-    await module.stop();
-    await module.stop();
-    expect(module.service, isNull);
-    expect(fakePlatform.disposeCount, 1);
-    expect(ocrPlatform, isA<UnavailableOcrPlatform>());
+      // Idempotent stop releases platform & resets registry slot.
+      await module.stop();
+      await module.stop();
+      expect(module.service, isNull);
+      expect(fakePlatform.disposeCount, 1);
+      expect(ocrPlatform, isA<UnavailableOcrPlatform>());
 
-    // Smoke-check all 3 federated sibling packages wired by path deps.
-    Future<Object?> okChannel(String m, Map<String, Object?> a) async =>
-        <String, Object?>{OcrWire.keyText: 'ok', OcrWire.keyBlocks: const []};
-    expect(
-      createAndroidOcrPlatform(channel: AndroidOcrChannel(invoke: okChannel)),
-      isA<OcrPlatform>(),
-    );
-    expect(
-      createIosOcrPlatform(channel: IosOcrChannel(invoke: okChannel)),
-      isA<OcrPlatform>(),
-    );
-    expect(
-      createMacosOcrPlatform(channel: MacosOcrChannel(invoke: okChannel)),
-      isA<OcrPlatform>(),
-    );
+      // Smoke-check all 3 federated sibling packages wired by path deps.
+      Future<Object?> okChannel(String m, Map<String, Object?> a) async =>
+          <String, Object?>{OcrWire.keyText: 'ok', OcrWire.keyBlocks: const []};
+      expect(
+        createAndroidOcrPlatform(channel: AndroidOcrChannel(invoke: okChannel)),
+        isA<OcrPlatform>(),
+      );
+      expect(
+        createIosOcrPlatform(channel: IosOcrChannel(invoke: okChannel)),
+        isA<OcrPlatform>(),
+      );
+      expect(
+        createMacosOcrPlatform(channel: MacosOcrChannel(invoke: okChannel)),
+        isA<OcrPlatform>(),
+      );
 
-    print(
-      '[PASS] REQ-02: OcrService, UnwiredOcrPort, PlatformOcrPort, '
-      'OcrModule & federated sibling path wiring verified',
-    );
-  });
+      print(
+        '[PASS] REQ-02: OcrService, UnwiredOcrPort, PlatformOcrPort, '
+        'OcrModule & federated sibling path wiring verified',
+      );
+    },
+  );
 
   testWidgets('Example app renders and runs offline OCR flow', (tester) async {
     await tester.pumpWidget(const ZuraffaOcrExampleApp());

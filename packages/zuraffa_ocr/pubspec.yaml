@@ -34,17 +34,9 @@ topics:
   - clean-architecture
   - zuraffa
 
-# The endorsement block is metadata for federated tooling: it names, per OS,
-# the implementation package that provides the platform. Runtime selection
-# stays the registry path (OcrModule resolves OcrPlatform), so this package
-# needs no Flutter SDK dependency.
-flutter:
-  plugin:
-    platforms:
-      android:
-        default_package: zuraffa_ocr_android
-      ios:
-        default_package: zuraffa_ocr_ios
-      macos:
-        default_package: zuraffa_ocr_macos
+# Note: the sibling adapters (zuraffa_ocr_android/ios/macos) are intentionally
+# pure-Dart packages — runtime selection is the OcrModule registry path, not
+# federated plugin resolution. Do not add flutter.plugin.platforms
+# default_package entries pointing at them: they are not plugin packages and
+# Flutter's resolver reports them as missing-plugin plugins (#30).
 

@@ -232,4 +232,4 @@ Appended in real time by `package-example-build` whenever a real package or ecos
 
 | Req ID | Owning Repo | Misfire Summary | Issue (`/oracle-create-issue`) | Workaround / Status |
 | ------ | ----------- | --------------- | ------------------------------ | ------------------- |
-| REQ-02 | `arrrrny/zuraffa_ocr` | `flutter test` warns that `default_package` siblings (`zuraffa_ocr_android`, `zuraffa_ocr_ios`, `zuraffa_ocr_macos`) are not plugin packages (missing `flutter.plugin.platforms` metadata) | https://github.com/arrrrny/zuraffa_ocr/issues/30 | `WORKAROUND(#30)` — `.workarounds/federated-plugin-metadata/workaround.md`; explicit offline registration via `registerOcrPlatform` / `OcrModule(platform: ...)` |
+| REQ-02 | `arrrrny/zuraffa_ocr` | `flutter test` warned that `default_package` siblings (`zuraffa_ocr_android`, `zuraffa_ocr_ios`, `zuraffa_ocr_macos`) are not plugin packages (missing `flutter.plugin.platforms` metadata) | https://github.com/arrrrny/zuraffa_ocr/issues/30 | FIXED — removed the `default_package` endorsement from `packages/zuraffa_ocr/pubspec.yaml`; siblings remain pure-Dart adapters with registry runtime selection. Zero warnings. |

@@ -31,13 +31,3 @@ flutter run
 > Note: `OcrRequest`, `OcrResult`, and `OcrTextBlock` use `@ZorphyValue()`, so
 > Zorphy generates 4 companion types per parent (`CopyWith`, `Fields`, `Lenses`,
 > `MockData`) — 12 companions total.
-
-## Known Gaps & Workarounds
-
-- [arrrrny/zuraffa_ocr#30](https://github.com/arrrrny/zuraffa_ocr/issues/30) —
-  `flutter test` emits missing `default_package` warnings because
-  `zuraffa_ocr_android`, `zuraffa_ocr_ios`, and `zuraffa_ocr_macos` do not
-  declare `flutter.plugin.platforms` metadata matching
-  `packages/zuraffa_ocr/pubspec.yaml`. Tracked in
-  `.workarounds/federated-plugin-metadata/workaround.md`. All tests pass using
-  explicit offline registration (`registerOcrPlatform` / `OcrModule(platform: ...)`).
