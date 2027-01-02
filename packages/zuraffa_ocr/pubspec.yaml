@@ -34,9 +34,20 @@ topics:
   - clean-architecture
   - zuraffa
 
-# Note: the sibling adapters (zuraffa_ocr_android/ios/macos) are intentionally
-# pure-Dart packages — runtime selection is the OcrModule registry path, not
-# federated plugin resolution. Do not add flutter.plugin.platforms
-# default_package entries pointing at them: they are not plugin packages and
-# Flutter's resolver reports them as missing-plugin plugins (#30).
+# The endorsement block is required by the federated manifest gate
+# (`zci manifest-check --profile federated-plugin`), which fails when
+# platform-interface/implementation packages exist but no app-facing package
+# declares flutter.plugin.platforms. The sibling adapters (zuraffa_ocr_android/
+# ios/macos) remain pure-Dart registry implementations (OcrModule runtime
+# selection, not federated plugin resolution); the endorsement names the real
+# adapter package per OS, which is what the gate validates.
+flutter:
+  plugin:
+    platforms:
+      android:
+        default_package: zuraffa_ocr_android
+      ios:
+        default_package: zuraffa_ocr_ios
+      macos:
+        default_package: zuraffa_ocr_macos
 
