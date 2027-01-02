@@ -4,6 +4,7 @@
 // nothing.
 import 'dart:typed_data';
 
+import 'package:image/image.dart' as img;
 import 'package:test/test.dart';
 import 'package:zuraffa_core/testing.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
@@ -70,7 +71,13 @@ class _ConformanceSubject implements ZfaPlatformConformanceSubject {
     final error = started.errorOrNull;
     if (error != null) return Result.err(error);
     return _appModule.service!.recognize(
-      OcrRequest(imageBytes: const [1, 2, 3], languages: const [], fast: false),
+      OcrRequest(
+        imageBytes: Uint8List.fromList(
+          img.encodePng(img.Image(width: 4, height: 3)),
+        ),
+        languages: const [],
+        fast: false,
+      ),
       context: context,
     );
   }
