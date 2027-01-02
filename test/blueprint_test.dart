@@ -74,10 +74,44 @@ void main() {
       expect(versions.single, isNotNull);
     });
 
-    test('the app-facing package endorses every platform member', () {
-      expect(_endorsements(members[appName]!), {
-        for (final platform in platformNames) platform: '${appName}_$platform',
-      });
+    test('the app-facing package declares no default_package endorsements', () {
+      // Issue #30 Option B: the OS adapters are intentionally pure-Dart
+      // (no flutter.plugin.platforms), so zuraffa_ocr must not endorse them.
+      // Runtime selection is the OcrModule registry path, not plugin resolution.
+      expect(
+        _endorsements(members[appName]!),
+        isEmpty,
+        reason:
+            'zuraffa_ocr must not default_package a non-plugin adapter '
+            '(#30 Option B)',
+      );
+
+      for (final platform in platformNames) {
+        final sibling = members['${appName}_$platform']!;
+        final flutter = sibling['flutter'];
+        expect(
+          flutter is YamlMap ? flutter['plugin'] : null,
+          isNull,
+          reason:
+              '$platform is a pure-Dart adapter and must not declare '
+              'flutter.plugin.platforms',
+        );
+      }
+
+      final module = File('packages/$appName/lib/src/ocr_module.dart')
+          .readAsStringSync();
+      expect(
+        module,
+        contains('ocrPlatform'),
+        reason:
+            'OcrModule must resolve the process-wide registry when no '
+            'platform is pinned',
+      );
+      expect(
+        module,
+        contains('PlatformOcrPort'),
+        reason: 'OcrModule must wrap the resolved platform in the port',
+      );
     });
 
     test('no manifest commits dependency_overrides', () {

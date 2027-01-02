@@ -39,7 +39,7 @@ total_requirements: 7
 ## 1. Package Mission, Ecosystem Role & Repo Rules
 
 - **Mission**: Typed OCR support for the Zuraffa ecosystem providing a Zorphy v3 domain (`OcrRequest`, `OcrResult`, `OcrTextBlock`), a federated platform interface over `ZfaPlatformPort`, and native ML Kit / Apple Vision adapters behind an injected platform channel.
-- **Ecosystem role**: Federated Dart/Flutter plugin workspace (`zuraffa_ocr_workspace`, private root at `.`, version `8.0.0-dev.66`, Dart SDK `^3.13.0`). App-facing `zuraffa_ocr` (plugin with `default_package` endorsements) and the 3 OS adapters (`zuraffa_ocr_android`, `zuraffa_ocr_ios`, `zuraffa_ocr_macos`) depend on `zuraffa_ocr_platform_interface` and `zuraffa_core`. Workspace dev tools include `zuraffa_ci`, `zuraffa_codegen`, `zuraffa_mutation_gate`, and `zuraffa_mutation_test`.
+- **Ecosystem role**: Federated Dart/Flutter plugin workspace (`zuraffa_ocr_workspace`, private root at `.`, version `8.0.0-dev.66`, Dart SDK `^3.13.0`). App-facing `zuraffa_ocr` (no `default_package` endorsements — the 3 OS adapters are intentionally pure-Dart) and the 3 OS adapters (`zuraffa_ocr_android`, `zuraffa_ocr_ios`, `zuraffa_ocr_macos`) depend on `zuraffa_ocr_platform_interface` and `zuraffa_core`. Workspace dev tools include `zuraffa_ci`, `zuraffa_codegen`, `zuraffa_mutation_gate`, and `zuraffa_mutation_test`.
 - **Package & barrel inventory**:
   - `zuraffa_ocr` (`packages/zuraffa_ocr`) — barrel: `lib/zuraffa_ocr.dart` (8 primary symbols + 12 Zorphy companions across 3 parents).
   - `zuraffa_ocr_platform_interface` (`packages/zuraffa_ocr_platform_interface`) — barrel: `lib/zuraffa_ocr_platform_interface.dart` (15 primary symbols).
@@ -232,4 +232,4 @@ Appended in real time by `package-example-build` whenever a real package or ecos
 
 | Req ID | Owning Repo | Misfire Summary | Issue (`/oracle-create-issue`) | Workaround / Status |
 | ------ | ----------- | --------------- | ------------------------------ | ------------------- |
-| REQ-02 | `arrrrny/zuraffa_ocr` | `flutter test` warns that `default_package` siblings (`zuraffa_ocr_android`, `zuraffa_ocr_ios`, `zuraffa_ocr_macos`) are not plugin packages (missing `flutter.plugin.platforms` metadata) | https://github.com/arrrrny/zuraffa_ocr/issues/30 | `WORKAROUND(#30)` — `.workarounds/federated-plugin-metadata/workaround.md`; explicit offline registration via `registerOcrPlatform` / `OcrModule(platform: ...)` |
+| REQ-02 | `arrrrny/zuraffa_ocr` | `flutter test` warned that `default_package` siblings (`zuraffa_ocr_android`, `zuraffa_ocr_ios`, `zuraffa_ocr_macos`) are not plugin packages (missing `flutter.plugin.platforms` metadata) | https://github.com/arrrrny/zuraffa_ocr/issues/30 | FIXED — removed the `default_package` endorsement from `packages/zuraffa_ocr/pubspec.yaml`; siblings remain pure-Dart adapters with registry runtime selection. Zero warnings. |

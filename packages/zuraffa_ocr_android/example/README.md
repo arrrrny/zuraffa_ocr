@@ -19,9 +19,3 @@ dart run bin/zuraffa_ocr_android_example.dart
 | --- | ------------ | -------------- | ---------- |
 | REQ-05 | Android ML Kit v2 adapter offline | `AndroidOcrChannel`, `AndroidOcrPlatform`, `createAndroidOcrPlatform`, `registerWith` | No-channel `channel_not_wired`, full `mapMlKitError` taxonomy + unknown code, scripted payload decode, `timeout` override preserves `channel.invoke`, `isAvailable == Platform.isAndroid`, `registerWith` + idempotent `dispose()` |
 
-## Known Gaps & Workarounds
-
-- [arrrrny/zuraffa_ocr#30](https://github.com/arrrrny/zuraffa_ocr/issues/30) —
-  missing `flutter.plugin.platforms` metadata matching
-  `zuraffa_ocr`'s `default_package` endorsement (only emits warnings when
-  resolved by Flutter tooling; pure-Dart execution is unaffected).

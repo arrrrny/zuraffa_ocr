@@ -24,5 +24,6 @@ dev_dependencies:
   test: ^1.25.0
   yaml: ^3.1.4
   zuraffa_ci: ^1.5.14
-  zuraffa_codegen: ^8.0.0-dev.72
+  # WORKAROUND(zuraffa-codegen-dev76-79-field): https://github.com/arrrrny/zuraffa/issues/2773 — .workarounds/zuraffa-codegen-dev76-79-field/workaround.md
+  zuraffa_codegen: 8.0.0-dev.75
   zuraffa_mutation_gate: ^0.20.2

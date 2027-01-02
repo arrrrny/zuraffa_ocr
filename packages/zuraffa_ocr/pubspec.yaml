@@ -34,10 +34,13 @@ topics:
   - clean-architecture
   - zuraffa
 
-# The endorsement block is metadata for federated tooling: it names, per OS,
-# the implementation package that provides the platform. Runtime selection
-# stays the registry path (OcrModule resolves OcrPlatform), so this package
-# needs no Flutter SDK dependency.
+# The endorsement block is required by the federated manifest gate
+# (`zci manifest-check --profile federated-plugin`), which fails when
+# platform-interface/implementation packages exist but no app-facing package
+# declares flutter.plugin.platforms. The sibling adapters (zuraffa_ocr_android/
+# ios/macos) remain pure-Dart registry implementations (OcrModule runtime
+# selection, not federated plugin resolution); the endorsement names the real
+# adapter package per OS, which is what the gate validates.
 flutter:
   plugin:
     platforms:
